@@ -12,15 +12,17 @@ const p = Object.fromEntries(projects.map((x) => [x.slug, x]));
 const onMat = ["quirilo", "holtty", "fleet", "home-server", "aetherveil"];
 const drawer = projects.filter((x) => !onMat.includes(x.slug));
 const n = (x: number) => x.toLocaleString("en");
+const backs = onMat.map((slug) => p[slug]);
 ---
 
 <Base bg="#2d6a4f">
   <main class="desk">
     <section class="mat" aria-label="Projects on the desk" data-mat>
-      <p class="hint" aria-hidden="true">Pick things up and move them around.</p>
+      <p class="hint" aria-hidden="true">Move things around. Click one to turn it over.</p>
       <button class="tidy" type="button" data-tidy>Tidy up</button>
 
-      <article class="item card name" style="--x:4%;--y:6%;--r:-2deg" data-item>
+      <article class="item card name" style="--x:4%;--y:6%;--r:-2deg" data-item data-flip="about">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <h1>{profile.name}</h1>
         <p>
           {`${profile.role} in ${profile.location}. ${profile.dayJob.title} at ${profile.dayJob.company} by day.`}{" "}
@@ -29,7 +31,8 @@ const n = (x: number) => x.toLocaleString("en");
         <p class="links"><a href={profile.links.github}>GitHub</a></p>
       </article>
 
-      <article class="item sheet quirilo" style="--x:52%;--y:4%;--r:3deg" data-item>
+      <article class="item sheet quirilo" style="--x:52%;--y:4%;--r:3deg" data-item data-flip="quirilo">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about Quirilo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <span class="tape" aria-hidden="true"></span>
         <h2>{p.quirilo.name}</h2>
         <p class="tex" aria-hidden="true">
@@ -40,7 +43,8 @@ const n = (x: number) => x.toLocaleString("en");
         <p><a href={p.quirilo.url}>Try it</a></p>
       </article>
 
-      <figure class="item polaroid" style="--x:29%;--y:48%;--r:-2deg" data-item>
+      <figure class="item polaroid" style="--x:29%;--y:48%;--r:-2deg" data-item data-flip="holtty">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about Holtty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <HolttyDemo />
         <figcaption>
           <strong>{p.holtty.name}</strong>, my system monitor in Rust. This toy copy makes its
@@ -49,12 +53,14 @@ const n = (x: number) => x.toLocaleString("en");
         </figcaption>
       </figure>
 
-      <article class="item note yellow" style="--x:6%;--y:52%;--r:2.5deg" data-item>
+      <article class="item note yellow" style="--x:6%;--y:52%;--r:2.5deg" data-item data-flip="fleet">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about fleet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <h2>{p.fleet.name}</h2>
         <p>{p.fleet.line}</p>
       </article>
 
-      <article class="item server" style="--x:72%;--y:42%;--r:-4deg" data-item data-server>
+      <article class="item server" style="--x:72%;--y:42%;--r:-4deg" data-item data-server data-flip="home-server">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about Brainhome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <svg class="laptop" viewBox="0 0 200 118" aria-hidden="true">
           <rect x="28" y="4" width="144" height="92" rx="7" class="lid" />
           <g class="screen">
@@ -86,7 +92,8 @@ const n = (x: number) => x.toLocaleString("en");
         contributions this year
       </p>
 
-      <article class="item note pink" style="--x:6%;--y:76%;--r:-1.5deg" data-item>
+      <article class="item note pink" style="--x:6%;--y:76%;--r:-1.5deg" data-item data-flip="aetherveil">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about Aetherveil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <h2>{p.aetherveil.name}</h2>
         <p>{p.aetherveil.line}</p>
       </article>
@@ -118,6 +125,86 @@ const n = (x: number) => x.toLocaleString("en");
       </ul>
     </section>
   </main>
+
+  <!-- The backs of the cards. A copy goes into the dialog when a card is turned over. -->
+  <template data-back="about">
+    <header class="back-head">
+      <h2>{profile.name}</h2>
+      <p class="back-line">{`${profile.role} in ${profile.location}.`}</p>
+    </header>
+    <div class="back-body">
+      <p>{profile.summary}</p>
+      <p>
+        Most of my code lives in private repositories, so this desk shows what each project does
+        and what was hard about it rather than the source. Turn any card over to read more.
+      </p>
+    </div>
+    <h3>Work</h3>
+    <ul class="back-list">
+      {
+        timeline.map((t) => (
+          <li>
+            <strong>{t.what}</strong>, {t.where}
+            {t.when && <span class="back-muted"> {t.when}</span>}
+            <br />
+            <span class="back-muted">{t.note}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="back-actions">
+      <a class="btn" href={profile.links.github}>GitHub</a>
+      {profile.links.linkedin && <a class="btn" href={profile.links.linkedin}>LinkedIn</a>}
+      {profile.links.email && <a class="btn" href={`mailto:${profile.links.email}`}>Email</a>}
+    </p>
+  </template>
+  {
+    backs.map((x) => (
+      <template data-back={x.slug}>
+        <header class="back-head">
+          <h2>{x.name}</h2>
+          <p class="back-line">{x.line}</p>
+        </header>
+        {x.details?.media?.kind === "video" && (
+          <video class="back-media" src={x.details.media.src} poster={x.details.media.poster} autoplay muted loop playsinline aria-label={x.details.media.alt} />
+        )}
+        {x.details?.media?.kind === "image" && (
+          <img class="back-media" src={x.details.media.src} alt={x.details.media.alt} />
+        )}
+        <div class="back-body">
+          {(x.details?.paragraphs ?? [x.story]).map((t) => <p>{t}</p>)}
+        </div>
+        {x.details?.alsoIn && (
+          <>
+            <h3>Also in it</h3>
+            <ul class="back-list dotted">
+              {x.details.alsoIn.map((t) => <li>{t}</li>)}
+            </ul>
+          </>
+        )}
+        <dl class="back-facts">
+          <dt>Built with</dt>
+          <dd>{x.stack.join(", ")}</dd>
+          <dt>Code</dt>
+          <dd>{x.repo ? "Open source" : "Private"}</dd>
+        </dl>
+        {(x.url || x.repo) && (
+          <p class="back-actions">
+            {x.url && <a class="btn" href={x.url}>Open {x.name}</a>}
+            {x.repo && <a class="btn ghost" href={x.repo}>Source on GitHub</a>}
+          </p>
+        )}
+      </template>
+    ))
+  }
+
+  <dialog class="flip-dialog" data-dialog aria-label="Project details">
+    <div class="flip-shade" data-shade></div>
+    <article class="flip-panel" data-panel>
+      <button type="button" class="flip-close" data-close>Close</button>
+      <div data-panel-body></div>
+    </article>
+  </dialog>
 </Base>
 
 <script>
@@ -154,13 +241,179 @@ const n = (x: number) => x.toLocaleString("en");
       document.dispatchEvent(new Event("desk:drag"));
     });
     const drop = () => {
-      if (start?.moved) document.dispatchEvent(new Event("desk:moved"));
+      if (start?.moved) {
+        document.dispatchEvent(new Event("desk:moved"));
+        // The click that follows a drag must not turn the card over.
+        el.dataset.dragged = "1";
+        setTimeout(() => delete el.dataset.dragged, 0);
+      }
       start = null;
       el.classList.remove("lifted");
     };
     el.addEventListener("pointerup", drop);
     el.addEventListener("pointercancel", drop);
+
+    if (el.dataset.flip) {
+      el.addEventListener("click", (e) => {
+        const t = e.target as Element;
+        const viaButton = t.closest("[data-flip-open]");
+        if (!viaButton && (el.dataset.dragged || t.closest("a, button, [data-nodrag]"))) return;
+        flipOpen(el, (viaButton as HTMLElement) ?? el.querySelector("[data-flip-open]"));
+      });
+    }
   }
+
+  // ---- Turning a card over -------------------------------------------------------------
+  // The card lifts off the mat, flies to the middle and turns edge-on; at that moment the
+  // panel with its back takes over, already edge-on, and finishes the turn. Closing runs
+  // the same thing backwards and lays the card down where it was.
+  const dialog = document.querySelector<HTMLDialogElement>("[data-dialog]")!;
+  const panel = dialog.querySelector<HTMLElement>("[data-panel]")!;
+  const panelBody = dialog.querySelector<HTMLElement>("[data-panel-body]")!;
+  const shade = dialog.querySelector<HTMLElement>("[data-shade]")!;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const P = "perspective(1600px)";
+  let current: {
+    item: HTMLElement;
+    trigger: HTMLElement | null;
+    front: HTMLElement;
+    from: { x: number; y: number; rot: number };
+    k: number;
+    s: number;
+  } | null = null;
+  let busy = false;
+
+  function rotationOf(el: HTMLElement) {
+    const m = getComputedStyle(el).transform;
+    if (!m || m === "none") return 0;
+    const [a, b] = m.slice(m.indexOf("(") + 1, -1).split(",").map(Number);
+    return (Math.atan2(b, a) * 180) / Math.PI;
+  }
+
+  function cloneFront(item: HTMLElement) {
+    const front = item.cloneNode(true) as HTMLElement;
+    front.removeAttribute("data-item");
+    front.classList.remove("lifted", "settling");
+    front.classList.add("flip-front");
+    front.setAttribute("aria-hidden", "true");
+    front.inert = true;
+    // Canvases come out of cloneNode blank; copy what the toy Holtty has drawn.
+    const src = item.querySelectorAll("canvas");
+    front.querySelectorAll("canvas").forEach((c, i) => {
+      c.width = src[i].width;
+      c.height = src[i].height;
+      c.getContext("2d")?.drawImage(src[i], 0, 0);
+    });
+    return front;
+  }
+
+  async function flipOpen(item: HTMLElement, trigger: HTMLElement | null) {
+    if (busy || dialog.open) return;
+    const tpl = document.querySelector<HTMLTemplateElement>(`template[data-back="${item.dataset.flip}"]`);
+    if (!tpl) return;
+    busy = true;
+    panelBody.replaceChildren(tpl.content.cloneNode(true));
+    panel.style.setProperty("--panel-bg", getComputedStyle(item).backgroundColor);
+    panel.scrollTop = 0;
+    panel.style.visibility = "hidden";
+    dialog.showModal();
+    dialog.querySelector<HTMLElement>("[data-close]")!.focus();
+
+    const r = item.getBoundingClientRect();
+    const w0 = item.offsetWidth;
+    const h0 = item.offsetHeight;
+    const from = { x: r.left + r.width / 2, y: r.top + r.height / 2, rot: rotationOf(item) };
+    const pr = panel.getBoundingClientRect();
+    const to = { x: pr.left + pr.width / 2, y: pr.top + pr.height / 2 };
+    const k = Math.min(1.6, Math.sqrt(pr.height / h0));
+    const s = (h0 * k) / pr.height;
+
+    const front = cloneFront(item);
+    Object.assign(front.style, {
+      position: "fixed",
+      left: `${from.x - w0 / 2}px`,
+      top: `${from.y - h0 / 2}px`,
+      width: `${w0}px`,
+      height: `${h0}px`,
+      margin: "0",
+      transform: `rotate(${from.rot}deg)`,
+    });
+    current = { item, trigger, front, from, k, s };
+    shade.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "forwards" });
+
+    if (reduceMotion.matches) {
+      panel.style.visibility = "";
+      await panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 }).finished;
+      busy = false;
+      return;
+    }
+
+    dialog.append(front);
+    item.style.visibility = "hidden";
+    await front.animate(
+      [
+        { transform: `${P} translate(0, 0) rotate(${from.rot}deg) rotateY(0deg)` },
+        { transform: `${P} translate(${to.x - from.x}px, ${to.y - from.y}px) rotate(0deg) scale(${k}) rotateY(90deg)` },
+      ],
+      { duration: 280, easing: "cubic-bezier(0.45, 0, 0.9, 0.55)", fill: "forwards" },
+    ).finished;
+    front.remove();
+    panel.style.visibility = "";
+    await panel.animate(
+      [
+        { transform: `${P} scale(${s}) rotateY(-90deg)` },
+        { transform: `${P} scale(1) rotateY(0deg)` },
+      ],
+      { duration: 380, easing: "cubic-bezier(0.15, 0.6, 0.3, 1)" },
+    ).finished;
+    busy = false;
+  }
+
+  async function flipClose() {
+    if (busy || !current) return;
+    busy = true;
+    const { item, trigger, front, from, k, s } = current;
+    shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" });
+
+    if (!reduceMotion.matches) {
+      const pr = panel.getBoundingClientRect();
+      const to = { x: pr.left + pr.width / 2, y: pr.top + pr.height / 2 };
+      await panel.animate(
+        [
+          { transform: `${P} scale(1) rotateY(0deg)` },
+          { transform: `${P} scale(${s}) rotateY(-90deg)` },
+        ],
+        { duration: 240, easing: "cubic-bezier(0.5, 0, 0.9, 0.5)", fill: "forwards" },
+      ).finished;
+      panel.style.visibility = "hidden";
+      panel.getAnimations().forEach((a) => a.cancel());
+      dialog.append(front);
+      await front.animate(
+        [
+          { transform: `${P} translate(${to.x - from.x}px, ${to.y - from.y}px) rotate(0deg) scale(${k}) rotateY(90deg)` },
+          { transform: `${P} translate(0, 0) rotate(${from.rot}deg) rotateY(0deg)` },
+        ],
+        { duration: 340, easing: "cubic-bezier(0.1, 0.5, 0.3, 1)", fill: "forwards" },
+      ).finished;
+      front.remove();
+    }
+
+    item.style.visibility = "";
+    dialog.close();
+    panel.style.visibility = "";
+    panelBody.replaceChildren();
+    shade.getAnimations().forEach((a) => a.cancel());
+    current = null;
+    busy = false;
+    trigger?.focus({ preventScroll: true });
+  }
+
+  dialog.querySelector("[data-close]")!.addEventListener("click", flipClose);
+  shade.addEventListener("click", flipClose);
+  dialog.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    flipClose();
+  });
 
   document.querySelector("[data-tidy]")!.addEventListener("click", () => {
     document.dispatchEvent(new Event("desk:tidy"));
@@ -539,6 +792,220 @@ const n = (x: number) => x.toLocaleString("en");
     .item.settling {
       transition: transform 0.5s cubic-bezier(0.3, 1.3, 0.5, 1);
     }
+  }
+
+  /* The turn-over button in a card's corner. */
+  .flip-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.07);
+    color: var(--ink);
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.15s, rotate 0.3s;
+  }
+  .flip-btn:hover {
+    background: rgb(0 0 0 / 0.14);
+    rotate: 30deg;
+  }
+  .flip-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .polaroid .flip-btn {
+    top: auto;
+    bottom: 10px;
+  }
+  .polaroid figcaption {
+    padding-right: 34px;
+  }
+  .sheet .flip-btn {
+    top: 14px;
+  }
+
+  /* ---- The dialog with a card's back ---- */
+  .flip-dialog {
+    --paper: #ffffff;
+    --ink: #16201a;
+    --muted: #4c5850;
+    --yellow: #ffe066;
+    --pink: #ff9ebb;
+    --sky: #9ad3f5;
+
+    font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+    color: var(--ink);
+    line-height: 1.5;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+  }
+  .flip-dialog[open] {
+    display: grid;
+    place-items: center;
+  }
+  .flip-dialog::backdrop {
+    background: transparent;
+  }
+  .flip-shade {
+    position: absolute;
+    inset: 0;
+    background: rgb(12 32 23 / 0.62);
+    opacity: 0;
+  }
+  .flip-panel {
+    --panel-bg: var(--paper);
+    position: relative;
+    width: min(760px, calc(100vw - 24px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--panel-bg);
+    border-radius: 10px;
+    padding: 28px 22px 32px;
+    box-shadow:
+      0 2px 4px rgb(0 0 0 / 0.2),
+      0 30px 60px -20px rgb(0 0 0 / 0.6);
+  }
+  @media (min-width: 720px) {
+    .flip-panel {
+      padding: 44px 48px 48px;
+    }
+  }
+  .flip-close {
+    position: sticky;
+    top: 0;
+    float: right;
+    margin: -12px -8px 0 12px;
+    font: inherit;
+    font-weight: 650;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: rgb(255 255 255 / 0.75);
+    border: 1.5px solid rgb(0 0 0 / 0.15);
+    border-radius: 999px;
+    padding: 5px 14px;
+    cursor: pointer;
+    z-index: 1;
+  }
+  .flip-close:hover {
+    background: #fff;
+  }
+  .flip-close:focus-visible,
+  .flip-panel a:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .flip-front {
+    z-index: 2;
+    pointer-events: none;
+    backface-visibility: hidden;
+  }
+  .flip-panel {
+    backface-visibility: hidden;
+  }
+
+  .back-head h2 {
+    font-size: clamp(2.2rem, 1.4rem + 3.4vw, 3.6rem);
+    font-weight: 800;
+    font-variation-settings: "wdth" 75;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    margin: 0 0 10px;
+  }
+  .back-line {
+    font-size: 1.2rem;
+    font-weight: 550;
+    margin: 0 0 24px;
+    max-width: 36ch;
+  }
+  .back-media {
+    width: 100%;
+    border-radius: 6px;
+    margin: 0 0 24px;
+    background: #000;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  }
+  .back-body p {
+    margin: 0 0 14px;
+    max-width: 62ch;
+    font-size: 1.05rem;
+  }
+  .flip-panel h3 {
+    font-size: 1.15rem;
+    font-weight: 750;
+    margin: 26px 0 8px;
+  }
+  .back-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+    max-width: 62ch;
+  }
+  .back-list.dotted {
+    gap: 4px;
+    padding-left: 1.1em;
+    list-style: disc;
+  }
+  .back-muted {
+    color: var(--muted);
+  }
+  .back-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 20px;
+    margin: 26px 0 0;
+    padding-top: 18px;
+    border-top: 1.5px dashed rgb(0 0 0 / 0.22);
+  }
+  .back-facts dt {
+    font-weight: 650;
+  }
+  .back-facts dd {
+    margin: 0;
+  }
+  .back-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 26px 0 0;
+  }
+  .btn {
+    display: inline-block;
+    text-decoration: none;
+    font-weight: 700;
+    color: #fff;
+    background: var(--ink);
+    border-radius: 999px;
+    padding: 9px 18px;
+  }
+  .btn.ghost {
+    color: var(--ink);
+    background: transparent;
+    border: 2px solid var(--ink);
+    padding: 7px 16px;
   }
 
   .drawer {
