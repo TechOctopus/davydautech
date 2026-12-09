@@ -1,6 +1,7 @@
 ---
 // A cutting mat with my work spread on it. Pick things up and move them.
 import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/source-serif-4";
 import Base from "../components/Base.astro";
 import HolttyDemo from "../components/HolttyDemo.astro";
 import { profile, timeline } from "../data/profile";
@@ -169,8 +170,8 @@ const backs: Back[] = [
         <p>{p["display-core"].line}</p>
       </article>
 
-      <article class="item thesis" style="--x:6%;--y:1290px;--r:3deg" data-item data-flip="work-thesis">
-        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about my master's thesis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
+      <article class="item book thesis" style="--x:6%;--y:1290px;--r:3deg" data-item data-flip="work-thesis" data-book>
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="Open my master's thesis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4.5h6a4 4 0 0 1 4 4V20a3 3 0 0 0-3-3H2zM22 4.5h-6a4 4 0 0 0-4 4V20a3 3 0 0 1 3-3h7z" /></svg></button>
         <p class="thesis-kind">{w["work-thesis"].what}</p>
         <h2>Laboratory for human–machine interaction in connected automated mobility</h2>
         <p class="thesis-school">FIIT STU, Bratislava</p>
@@ -288,6 +289,17 @@ const backs: Back[] = [
       <button type="button" class="flip-close" data-close>Close</button>
       <div data-panel-body></div>
     </article>
+    <!-- A card of the book type opens on its spine instead of turning over. The cover takes
+         a copy of the card on its front and the title page on its inside. -->
+    <div class="open-book" data-book-view>
+      <div class="open-book-stack" data-book-stack>
+        <button type="button" class="flip-close book-close" data-close>Close</button>
+        <div class="open-book-cover" data-book-cover>
+          <div class="open-book-leaf left" data-book-left></div>
+        </div>
+        <div class="open-book-leaf right" data-book-right></div>
+      </div>
+    </div>
   </dialog>
 </Base>
 
@@ -575,12 +587,13 @@ const backs: Back[] = [
     if (!tpl) return;
     state = "opening";
     wantClose = false;
+    if (item.hasAttribute("data-book")) return bookOpen(item, trigger, tpl, how);
     panelBody.replaceChildren(tpl.content.cloneNode(true));
     panel.style.setProperty("--panel-bg", backColor(item));
     panel.scrollTop = 0;
     panel.style.visibility = "hidden";
     dialog.showModal();
-    dialog.querySelector<HTMLElement>("[data-close]")!.focus();
+    panel.querySelector<HTMLElement>("[data-close]")!.focus();
 
     const r = item.getBoundingClientRect();
     const w0 = item.offsetWidth;
@@ -665,6 +678,14 @@ const backs: Back[] = [
   function closed() {
     const { item, trigger } = current!;
     item.style.visibility = "";
+    if (bk) {
+      book.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      bk.front.remove();
+      bookLeft.replaceChildren();
+      bookRight.replaceChildren();
+      dialog.classList.remove("is-book");
+      bk = null;
+    }
     dialog.close();
     panel.style.visibility = "";
     panel.getAnimations().forEach((a) => a.cancel());
@@ -682,10 +703,12 @@ const backs: Back[] = [
       wantClose = true;
       fadeShade(0);
       // While it fades in there is nothing to reverse; opened() closes it right after.
-      current?.anim?.reverse();
+      if (bk) bk.anims.forEach((a) => a.reverse());
+      else current?.anim?.reverse();
       return;
     }
     if (state !== "open" || !current) return;
+    if (bk) return bookClose();
     state = "closing";
     fadeShade(0);
 
@@ -703,6 +726,150 @@ const backs: Back[] = [
       ).finished;
       panel.style.visibility = "hidden";
       await layDown();
+    }
+    closed();
+  }
+
+  // ---- Opening a book ----------------------------------------------------------------------
+  // A book lifts off the mat and lands closed in the middle, at the size of one page. Then
+  // the cover swings open on its spine while the book slides over, so the open spread ends up
+  // centred: the title page on the inside of the cover, the text on the right. On a narrow
+  // screen there is room for one page, so the cover swings off to the left and everything is
+  // on the right page. Closing does it all backwards.
+  const book = dialog.querySelector<HTMLElement>("[data-book-view]")!;
+  const bookStack = book.querySelector<HTMLElement>("[data-book-stack]")!;
+  const bookCover = book.querySelector<HTMLElement>("[data-book-cover]")!;
+  const bookLeft = book.querySelector<HTMLElement>("[data-book-left]")!;
+  const bookRight = book.querySelector<HTMLElement>("[data-book-right]")!;
+  let bk: {
+    front: HTMLElement;
+    /** Where the book lies on the desk, and how much of the pages hides under a short card. */
+    onDesk: Keyframe;
+    shut: Keyframe;
+    heights: [string, string];
+    anims: Animation[];
+  } | null = null;
+  const FLAT = "translate(0px, 0px) rotate(0deg) scale(1)";
+  const SWING = { duration: 850, easing: "cubic-bezier(0.55, 0.05, 0.2, 1)", fill: "both" } as const;
+
+  async function bookOpen(item: HTMLElement, trigger: HTMLElement | null, tpl: HTMLTemplateElement, how: "fly" | "fade") {
+    // A spread keeps the card's proportions, so the cover is the card, only bigger. A single
+    // page takes the whole screen instead, and the cover grows taller on the way.
+    const spread = innerWidth >= 760;
+    const w0 = item.offsetWidth;
+    const h0 = item.offsetHeight;
+    const ph = spread
+      ? Math.min(660, innerHeight - 40, ((innerWidth - 48) / 2) * (h0 / w0))
+      : Math.min(760, innerHeight - 40);
+    const pw = spread ? (ph * w0) / h0 : innerWidth - 24;
+    const k = pw / w0;
+    const hc = ph / k;
+    book.style.setProperty("--pw", `${pw}px`);
+    book.style.setProperty("--ph", `${ph}px`);
+    book.style.setProperty("--cover", getComputedStyle(item).backgroundColor);
+    book.classList.toggle("single", !spread);
+
+    const content = tpl.content.cloneNode(true) as DocumentFragment;
+    if (spread) {
+      bookLeft.replaceChildren(...[...content.querySelectorAll(".back-head, .back-facts")]);
+    }
+    bookRight.replaceChildren(content);
+    bookRight.scrollTop = 0;
+
+    const front = cloneFront(item);
+    Object.assign(front.style, {
+      position: "absolute",
+      left: "0",
+      top: "0",
+      width: `${w0}px`,
+      height: `${hc}px`,
+      margin: "0",
+      transform: `scale(${k})`,
+      transformOrigin: "0 0",
+    });
+    bookCover.prepend(front);
+
+    dialog.classList.add("is-book");
+    dialog.showModal();
+    book.querySelector<HTMLElement>("[data-close]")!.focus();
+
+    const r = item.getBoundingClientRect();
+    const sr = bookStack.getBoundingClientRect();
+    const from = { x: r.left + r.width / 2, y: r.top + r.height / 2, rot: rotationOf(item) };
+    const dx = from.x - (sr.left + sr.width / 2);
+    const dy = from.y - (sr.top + sr.height / 2);
+    const hidden = ph - h0 * k;
+    const b = (bk = {
+      front,
+      onDesk: {
+        transform: `translate(${dx}px, ${dy}px) rotate(${from.rot}deg) scale(${1 / k})`,
+        clipPath: `inset(-40px -40px ${hidden > 1 ? hidden : -40}px -40px)`,
+      },
+      // Closed, the book sits in the middle of where the spread will be.
+      shut: {
+        transform: `translate(${spread ? -pw / 2 : 0}px, 0px) rotate(0deg) scale(1)`,
+        clipPath: "inset(-40px -40px -40px -40px)",
+      },
+      heights: [`${h0}px`, `${hc}px`],
+      anims: [],
+    });
+    current = { item, trigger, front, from, to: { x: 0, y: 0 }, k, s: 1, anim: null };
+    fadeShade(1);
+
+    if (reduceMotion.matches || how === "fade") {
+      bookCover.animate([{ transform: "rotateY(-180deg)" }], { fill: "forwards" });
+      await book.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 }).finished;
+      return opened();
+    }
+
+    item.style.visibility = "hidden";
+    const flight = { duration: 420, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)", fill: "both" } as const;
+    b.anims = [
+      bookStack.animate([b.onDesk, b.shut], flight),
+      front.animate([{ height: b.heights[0] }, { height: b.heights[1] }], flight),
+    ];
+    await Promise.all(b.anims.map((a) => a.finished));
+    // Closed while still flying: the reversed flight has already laid it back down.
+    if (wantClose) return closed();
+
+    const fly = b.anims;
+    b.anims = [
+      bookStack.animate([{ transform: b.shut.transform }, { transform: FLAT }], SWING),
+      bookCover.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(-180deg)" }], SWING),
+    ];
+    fly.forEach((a) => a.cancel());
+    await Promise.all(b.anims.map((a) => a.finished));
+    if (wantClose) {
+      // Closed while the cover was swinging: it has swung shut again.
+      await bookFlyBack();
+      return closed();
+    }
+    opened();
+  }
+
+  async function bookFlyBack() {
+    const b = bk!;
+    const flight = { duration: 360, easing: "cubic-bezier(0.1, 0.5, 0.3, 1)", fill: "forwards" } as const;
+    await Promise.all([
+      bookStack.animate([b.shut, b.onDesk], flight).finished,
+      b.front.animate([{ height: b.heights[1] }, { height: b.heights[0] }], flight).finished,
+    ]);
+  }
+
+  async function bookClose() {
+    state = "closing";
+    fadeShade(0);
+    if (reduceMotion.matches) {
+      await book.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "forwards" }).finished;
+    } else {
+      // A book opened straight from a link is still lying on the desk too.
+      current!.item.style.visibility = "hidden";
+      const shutting = { ...SWING, duration: 600, fill: "forwards" } as const;
+      await Promise.all([
+        bookStack.animate([{ transform: FLAT }, { transform: bk!.shut.transform }], shutting).finished,
+        bookCover.animate([{ transform: "rotateY(-180deg)" }, { transform: "rotateY(0deg)" }], shutting).finished,
+      ]);
+      await bookFlyBack();
     }
     closed();
   }
@@ -745,7 +912,7 @@ const backs: Back[] = [
     flipOpen(landed, landed.querySelector("[data-flip-open]"), "fade");
   }
 
-  dialog.querySelector("[data-close]")!.addEventListener("click", closeFromUser);
+  dialog.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeFromUser));
   shade.addEventListener("click", closeFromUser);
   dialog.addEventListener("cancel", (e) => {
     e.preventDefault();
@@ -1310,6 +1477,117 @@ const backs: Back[] = [
     backface-visibility: hidden;
   }
 
+  /* ---- An open book ---- */
+  .flip-dialog.is-book .flip-panel,
+  .flip-dialog:not(.is-book) .open-book {
+    display: none;
+  }
+  .open-book {
+    --leaf: #fbf8f0;
+    --board: color-mix(in srgb, var(--cover) 80%, #000);
+    position: relative;
+    width: calc(var(--pw) * 2);
+    height: var(--ph);
+  }
+  .open-book.single {
+    width: var(--pw);
+  }
+  .open-book-stack {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--pw);
+    height: var(--ph);
+    perspective: 2400px;
+    perspective-origin: 0 50%;
+    /* The back board, a little bigger than the pages. */
+    background: var(--board);
+    border-radius: 3px 8px 8px 3px;
+    box-shadow:
+      0 2px 4px rgb(0 0 0 / 0.2),
+      0 30px 60px -20px rgb(0 0 0 / 0.6);
+  }
+  .open-book-cover {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    transform-origin: 0 50%;
+    transform-style: preserve-3d;
+  }
+  .open-book-leaf {
+    position: absolute;
+    overflow: auto;
+    overscroll-behavior: contain;
+    color: var(--ink);
+    background-color: var(--leaf);
+    font-family: "Source Serif 4 Variable", Georgia, serif;
+    line-height: 1.55;
+    padding: 64px clamp(20px, 7%, 44px) 40px;
+  }
+  .open-book-leaf.right {
+    inset: 8px 8px 8px 0;
+    border-radius: 0 5px 5px 0;
+    /* Shadow in the gutter, by the spine. */
+    background-image: linear-gradient(90deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.04) 22px, transparent 48px);
+  }
+  /* The inside of the cover: the board with the title page glued to it. */
+  .open-book-leaf.left {
+    inset: 0;
+    border: 8px solid var(--board);
+    border-right: 0;
+    border-radius: 8px 3px 3px 8px;
+    background-image: linear-gradient(270deg, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.04) 22px, transparent 48px);
+    background-clip: padding-box;
+    transform: rotateY(180deg);
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+  .open-book .back-head h2 {
+    font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+    font-size: clamp(2rem, 1.4rem + 2vw, 2.8rem);
+  }
+  .open-book .back-line {
+    font-style: italic;
+    font-weight: 450;
+    font-size: 1.1rem;
+  }
+  .open-book-leaf.left .back-line {
+    margin: 18px auto 0;
+  }
+  .open-book-leaf.left .back-facts {
+    margin: 40px auto 0;
+    border: 0;
+    text-align: left;
+  }
+  .open-book .back-body p {
+    font-size: 1.04rem;
+  }
+  .open-book .back-body p + p {
+    text-indent: 1.4em;
+  }
+  .open-book .back-body p:first-child::first-letter {
+    float: left;
+    font-size: 3.4em;
+    line-height: 0.85;
+    font-weight: 650;
+    margin: 0.06em 0.08em 0 0;
+  }
+  .open-book .btn {
+    font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  }
+  .book-close {
+    position: absolute;
+    top: 20px;
+    right: 22px;
+    float: none;
+    margin: 0;
+    background: transparent;
+    z-index: 1;
+  }
+
   .back-head h2 {
     font-size: clamp(2.2rem, 1.4rem + 3.4vw, 3.6rem);
     font-weight: 800;
@@ -1489,13 +1767,42 @@ const backs: Back[] = [
     color: #c4c2d6;
   }
 
-  .thesis {
-    background: var(--navy);
+  /* A book: a hardcover with a spine, the pages and the back board showing at the edge. */
+  .book {
+    --cover: var(--navy);
+    background: var(--cover);
     color: var(--gold);
-    border-left: 12px solid #141d33;
+    border-left: 12px solid color-mix(in srgb, var(--cover) 62%, #000);
     border-radius: 3px 8px 8px 3px;
+    /* Shaped like a book on any screen; it only grows taller if the cover needs it. */
+    aspect-ratio: 5 / 7;
+    box-shadow:
+      3px 3px 0 -1px #f3ecdc,
+      5px 5px 0 -1px #e2d8c2,
+      7px 7px 0 -1px color-mix(in srgb, var(--cover) 80%, #000),
+      0 1px 1px rgb(0 0 0 / 0.18),
+      0 12px 26px -8px rgb(0 0 0 / 0.5);
+  }
+  @media (min-width: 900px) and (pointer: fine) {
+    .book.lifted {
+      box-shadow:
+        3px 3px 0 -1px #f3ecdc,
+        5px 5px 0 -1px #e2d8c2,
+        7px 7px 0 -1px color-mix(in srgb, var(--cover) 80%, #000),
+        0 2px 2px rgb(0 0 0 / 0.15),
+        0 30px 44px -12px rgb(0 0 0 / 0.5);
+    }
+  }
+  .book .flip-btn {
+    color: var(--gold);
+    background: rgb(255 255 255 / 0.1);
+  }
+  .book .flip-btn:hover {
+    background: rgb(255 255 255 / 0.18);
+    rotate: none;
+  }
+  .thesis {
     padding: 40px 26px 26px;
-    min-height: 21rem;
     display: flex;
     flex-direction: column;
     text-align: center;
@@ -1514,10 +1821,6 @@ const backs: Back[] = [
     margin-top: auto !important;
     font-size: 0.85rem;
     opacity: 0.85;
-  }
-  .thesis .flip-btn {
-    color: var(--gold);
-    background: rgb(255 255 255 / 0.1);
   }
 
   .clocks {
@@ -1582,9 +1885,11 @@ const backs: Back[] = [
 
   @media (max-width: 899px) {
     .badge,
-    .thesis,
     .tag {
       max-width: 21rem;
+    }
+    .book {
+      width: min(16rem, 72%);
     }
     .pixel {
       max-width: 14rem;
