@@ -1,0 +1,412 @@
+---
+// A toy Holtty: four cards with dot-matrix graphs. The readings are invented and follow
+// what the visitor does on the page (moving the pointer, dragging things on the desk).
+// Click a card, or press 1 to 4, to open its page; Esc or Back closes it.
+const cards = [
+  { key: "cpu", label: "CPU", sub: "4 cores", unit: "%" },
+  { key: "mem", label: "Memory", sub: "of 16 GiB", unit: "GiB used" },
+  { key: "temp", label: "Temperature", sub: "CPU", unit: "°C" },
+  { key: "net", label: "Network", sub: "download", unit: "KiB/s" },
+];
+---
+
+<div class="holtty" data-holtty data-nodrag>
+  <div class="bar">
+    <button type="button" class="back" data-back hidden>Back</button>
+    <span class="title" data-title>holtty</span>
+    <span class="hint" data-hint>Click a card</span>
+  </div>
+  <div class="grid" data-grid>
+    {
+      cards.map((c, i) => (
+        <button type="button" class="hc" data-card={c.key} aria-keyshortcuts={String(i + 1)}>
+          <span class="hc-head">
+            <span>{c.label}</span>
+            <span class="hc-sub">{c.sub}</span>
+          </span>
+          <span class="hc-val">
+            <b data-val>0</b> <small>{c.unit}</small>
+          </span>
+          <canvas aria-hidden="true" />
+          <span class="hc-detail" data-detail />
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  type Key = "cpu" | "mem" | "temp" | "net";
+  const KEYS: Key[] = ["cpu", "mem", "temp", "net"];
+  const STEP = 6; // px between dot centres
+  const HISTORY = 160;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-holtty]")) {
+    const grid = root.querySelector<HTMLElement>("[data-grid]")!;
+    const back = root.querySelector<HTMLButtonElement>("[data-back]")!;
+    const title = root.querySelector<HTMLElement>("[data-title]")!;
+    const hint = root.querySelector<HTMLElement>("[data-hint]")!;
+    const cards = Object.fromEntries(
+      KEYS.map((k) => {
+        const el = root.querySelector<HTMLElement>(`[data-card="${k}"]`)!;
+        return [
+          k,
+          {
+            el,
+            canvas: el.querySelector("canvas")!,
+            val: el.querySelector<HTMLElement>("[data-val]")!,
+            detail: el.querySelector<HTMLElement>("[data-detail]")!,
+          },
+        ];
+      }),
+    ) as Record<Key, { el: HTMLElement; canvas: HTMLCanvasElement; val: HTMLElement; detail: HTMLElement }>;
+
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+    // ---- Simulation -------------------------------------------------------------
+    let activity = 0; // 0..1, raised by what the visitor does
+    let moved = 0; // things moved on the desk
+    let burst = 0; // network burst, KiB/s
+    let temp = 44;
+    const cores = [8, 6, 9, 5];
+    const hist = {
+      cpu: [] as number[], // 0..1
+      mem: [] as number[], // 0..1
+      temp: [] as number[], // 0..1 of 30..100 °C
+      down: [] as number[], // KiB/s
+      up: [] as number[],
+    };
+    let peakDown = 0;
+    let memUsed = 5.4;
+
+    const bump = (x: number) => (activity = Math.min(1, activity + x));
+    document.addEventListener("pointermove", () => bump(0.006), { passive: true });
+    document.addEventListener("pointerdown", () => bump(0.12));
+    document.addEventListener("desk:drag", () => bump(0.02));
+    document.addEventListener("desk:moved", () => (moved += 1));
+    document.addEventListener("desk:tidy", () => (burst += 900));
+
+    const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+    const jitter = (a: number) => (Math.random() - 0.5) * a;
+
+    function tick() {
+      activity *= 0.86;
+      for (let i = 0; i < cores.length; i++) {
+        const target = 4 + 88 * activity * (0.7 + 0.3 * Math.sin(i + performance.now() / 900));
+        cores[i] = clamp(cores[i] + (target - cores[i]) * 0.5 + jitter(6), 1, 100);
+      }
+      const cpu = cores.reduce((a, b) => a + b, 0) / cores.length;
+      temp += (38 + cpu * 0.5 - temp) * 0.18 + jitter(0.6);
+      memUsed = clamp(memUsed + (5.4 + moved * 0.12 + activity * 0.8 - memUsed) * 0.2 + jitter(0.03), 3, 15);
+      burst *= 0.7;
+      const down = Math.max(0, 6 + Math.random() * 14 + (Math.random() < 0.08 ? 180 * Math.random() : 0) + burst);
+      const up = Math.max(0, 2 + Math.random() * 8 + burst * 0.15);
+      peakDown = Math.max(peakDown, down);
+
+      push(hist.cpu, cpu / 100);
+      push(hist.mem, memUsed / 16);
+      push(hist.temp, (temp - 30) / 70);
+      push(hist.down, down);
+      push(hist.up, up);
+
+      cards.cpu.val.textContent = String(Math.round(cpu));
+      cards.mem.val.textContent = memUsed.toFixed(2);
+      cards.temp.val.textContent = String(Math.round(temp));
+      cards.net.val.textContent = String(Math.round(down));
+
+      if (open) writeDetail(open, { cpu, down, up });
+      if (visible && reduceMotion.matches) draw();
+    }
+    function push(a: number[], v: number) {
+      a.push(v);
+      if (a.length > HISTORY) a.shift();
+    }
+
+    // ---- Drawing ------------------------------------------------------------------
+    const ramp = (stops: string[], t: number) => stops[Math.min(stops.length - 1, Math.floor(t * stops.length))];
+    const CPU_COLORS = ["#7fcf5a", "#b9d84f", "#e8d34c", "#f2a13a", "#ef6b3a"];
+    const TEMP_COLORS = ["#4f86f7", "#4fb3e8", "#e8c04c", "#f2913a", "#ef5b3a"];
+    const MEM_COLORS = ["#3e6ff0", "#4d82ff", "#6f8bff", "#c48ad8", "#f0a0b8"];
+
+    function draw() {
+      for (const k of KEYS) {
+        const { canvas } = cards[k];
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) continue;
+        const dpr = window.devicePixelRatio || 1;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        const ctx = canvas.getContext("2d")!;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        const cols = Math.floor(w / STEP);
+        const rows = Math.floor(h / STEP);
+        const r = STEP * 0.27;
+        const twinkle = !reduceMotion.matches;
+
+        let netMax = 1;
+        if (k === "net") {
+          for (let i = Math.max(0, hist.down.length - cols); i < hist.down.length; i++) {
+            netMax = Math.max(netMax, hist.down[i] + hist.up[i]);
+          }
+        }
+
+        for (let c = 0; c < cols; c++) {
+          const i = hist.cpu.length - cols + c;
+          let lit = 0;
+          let upRows = 0;
+          if (i >= 0) {
+            if (k === "net") {
+              lit = Math.round(((hist.down[i] + hist.up[i]) / netMax) * rows);
+              upRows = Math.round((hist.up[i] / netMax) * rows);
+            } else {
+              lit = Math.round(clamp(hist[k][i], 0, 1) * rows);
+            }
+          }
+          for (let y = 0; y < rows; y++) {
+            const level = rows - y; // 1 = bottom row
+            const on = level <= lit;
+            let color = "#262626";
+            if (on) {
+              const t = level / rows;
+              if (k === "cpu") color = ramp(CPU_COLORS, t);
+              else if (k === "temp") color = ramp(TEMP_COLORS, t);
+              else if (k === "mem") color = ramp(MEM_COLORS, t);
+              else color = level <= upRows ? "#a274e8" : "#3cc9a6";
+              if (twinkle && Math.random() < 0.04) color = "#f4f4f4";
+            }
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(c * STEP + STEP / 2, y * STEP + STEP / 2, on ? r * 1.15 : r * 0.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    }
+
+    // ---- Pages ----------------------------------------------------------------------
+    let open: Key | null = null;
+    const bars = (v: number) => {
+      const n = Math.round(clamp(v, 0, 100) / 10);
+      return `<i class="dots">${"<b></b>".repeat(n)}${"<s></s>".repeat(10 - n)}</i>`;
+    };
+    function writeDetail(k: Key, now: { cpu: number; down: number; up: number }) {
+      const d = cards[k].detail;
+      if (k === "cpu") {
+        d.innerHTML = cores.map((v, i) => `<span>C${i}</span>${bars(v)}<span>${Math.round(v)}%</span>`).join("");
+      } else if (k === "mem") {
+        const cached = clamp(16 - memUsed - 4.1, 0, 16);
+        const free = 16 - memUsed - cached;
+        d.innerHTML = [
+          ["Used", memUsed],
+          ["Cached", cached],
+          ["Free", free],
+        ]
+          .map(([l, v]) => `<span>${l}</span>${bars(((v as number) / 16) * 100)}<span>${(v as number).toFixed(1)} GiB</span>`)
+          .join("");
+      } else if (k === "temp") {
+        d.innerHTML = cores
+          .map((v, i) => {
+            const t = Math.round(temp + (v - now.cpu) * 0.15 + i - 1.5);
+            return `<span>Core ${i}</span>${bars(((t - 30) / 70) * 100)}<span>${t}°C</span>`;
+          })
+          .join("");
+      } else {
+        d.innerHTML = [
+          ["Download", now.down],
+          ["Upload", now.up],
+          ["Peak", peakDown],
+        ]
+          .map(([l, v]) => `<span>${l}</span>${bars(((v as number) / Math.max(peakDown, 1)) * 100)}<span>${Math.round(v as number)} KiB/s</span>`)
+          .join("");
+      }
+    }
+    function openCard(k: Key | null) {
+      open = k;
+      grid.dataset.open = k ?? "";
+      back.hidden = !k;
+      hint.textContent = k ? "Esc to go back" : "Click a card";
+      title.textContent = k ? cards[k].el.querySelector(".hc-head span")!.textContent! : "holtty";
+      for (const key of KEYS) cards[key].el.setAttribute("aria-expanded", String(key === k));
+      if (k) {
+        burst += 300;
+        writeDetail(k, { cpu: hist.cpu.at(-1)! * 100, down: hist.down.at(-1)!, up: hist.up.at(-1)! });
+        back.focus();
+      }
+      requestAnimationFrame(draw);
+    }
+    for (const k of KEYS) {
+      cards[k].el.addEventListener("click", () => {
+        if (open !== k) openCard(k);
+      });
+    }
+    back.addEventListener("click", () => {
+      const was = open;
+      openCard(null);
+      if (was) cards[was].el.focus();
+    });
+    root.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && open) {
+        e.preventDefault();
+        back.click();
+      } else if (/^[1-4]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        openCard(KEYS[Number(e.key) - 1]);
+      }
+    });
+
+    // ---- Clock ----------------------------------------------------------------------
+    // Readings arrive every 600 ms; twinkling redraws in between, only while on screen.
+    let visible = false;
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(root);
+    for (let i = 0; i < HISTORY; i++) tick();
+    setInterval(() => {
+      if (!document.hidden) tick();
+    }, 600);
+    setInterval(() => {
+      if (visible && !document.hidden && !reduceMotion.matches) draw();
+    }, 120);
+    new ResizeObserver(() => draw()).observe(grid);
+  }
+</script>
+
+<style>
+  .holtty {
+    background: #050505;
+    color: #e8e8e8;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    border-radius: 3px;
+    padding: 0 8px 8px;
+    cursor: default;
+    user-select: none;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 30px;
+    font-size: 0.72rem;
+    color: #8c8c8c;
+  }
+  .title {
+    color: #e8e8e8;
+    font-weight: 600;
+  }
+  .hint {
+    margin-left: auto;
+  }
+  .back {
+    font: inherit;
+    color: #e8e8e8;
+    background: #1c1c1c;
+    border: 1px solid #333;
+    border-radius: 5px;
+    padding: 1px 8px;
+    cursor: pointer;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .hc {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    background: #0f0f0f;
+    border: 1px solid #262626;
+    border-radius: 7px;
+    padding: 8px 9px 7px;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .hc:hover {
+    border-color: #3a3a3a;
+  }
+  .hc:focus-visible,
+  .back:focus-visible {
+    outline: 2px solid #3cc9a6;
+    outline-offset: 1px;
+  }
+  .hc-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+  .hc-sub {
+    color: #8c8c8c;
+  }
+  .hc-val {
+    font-size: 1.35rem;
+    font-weight: 300;
+    line-height: 1.2;
+    margin: 2px 0 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .hc-val b {
+    font-weight: 300;
+  }
+  .hc-val small {
+    font-size: 0.6rem;
+    color: #8c8c8c;
+  }
+  .hc canvas {
+    display: block;
+    width: 100%;
+    height: 48px;
+  }
+  .hc-detail {
+    display: none;
+  }
+
+  /* An open page: one card fills the window. */
+  .grid[data-open="cpu"],
+  .grid[data-open="mem"],
+  .grid[data-open="temp"],
+  .grid[data-open="net"] {
+    grid-template-columns: 1fr;
+  }
+  .grid[data-open="cpu"] .hc:not([data-card="cpu"]),
+  .grid[data-open="mem"] .hc:not([data-card="mem"]),
+  .grid[data-open="temp"] .hc:not([data-card="temp"]),
+  .grid[data-open="net"] .hc:not([data-card="net"]) {
+    display: none;
+  }
+  .grid:not([data-open=""])[data-open] .hc {
+    cursor: default;
+  }
+  .grid:not([data-open=""])[data-open] canvas {
+    height: 96px;
+  }
+  .grid:not([data-open=""])[data-open] .hc-detail {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 4px 10px;
+    margin-top: 10px;
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .hc-detail :global(.dots) {
+    display: flex;
+    gap: 2px;
+  }
+  .hc-detail :global(.dots b),
+  .hc-detail :global(.dots s) {
+    width: 4px;
+    height: 9px;
+    border-radius: 1px;
+    background: #3cc9a6;
+  }
+  .hc-detail :global(.dots s) {
+    background: #262626;
+  }
+  .hc-detail :global(span:nth-child(3n)) {
+    text-align: right;
+  }
+</style>

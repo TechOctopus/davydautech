@@ -1,0 +1,445 @@
+---
+// Direction B: the page as an instrument front panel. A reflective LCD, borrowed from the
+// dot-matrix graphs in Holtty, shows my name and a year of real activity.
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/martian-mono/wdth.css";
+import Base from "../../components/Base.astro";
+import { textToDots } from "../../components/dotmatrix";
+import { profile, timeline } from "../../data/profile";
+import { featured, more } from "../../data/projects";
+import stats from "../../data/stats.json";
+
+const [first, last] = profile.name.split(" ");
+const nameRows = [...textToDots(first), [], [], ...textToDots(last)];
+const nameCols = Math.max(...nameRows.map((r) => r.length), 0);
+// Pad every row to the widest one so ghost dots fill the panel.
+const nameGrid = nameRows.map((r) => Array.from({ length: nameCols }, (_, i) => r[i] ?? false));
+
+const weeks: number[] = [];
+for (let i = 0; i < stats.days.length; i += 7) {
+  weeks.push(stats.days.slice(i, i + 7).reduce((a, b) => a + b, 0));
+}
+const ROWS = 12;
+const maxWeek = Math.max(...weeks);
+const heights = weeks.map((w) => (w === 0 ? 0 : Math.max(1, Math.round((w / maxWeek) * ROWS))));
+
+const STEP = 10; // distance between dot centres in SVG units
+const R = 3.4;
+const n = (x: number) => x.toLocaleString("en");
+const month = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+---
+
+<Base bg="#d6d8d2">
+  <main class="panel-page">
+    <header class="top">
+      <p class="brand">davydautech</p>
+      <nav aria-label="Links">
+        <a href={profile.links.github}>GitHub</a>
+      </nav>
+    </header>
+
+    <section class="lcd name" aria-label={profile.name}>
+      <svg viewBox={`0 0 ${nameCols * STEP} ${nameGrid.length * STEP}`} aria-hidden="true">
+        {
+          nameGrid.map((row, y) =>
+            row.map((on, x) => (
+              <circle
+                cx={x * STEP + STEP / 2}
+                cy={y * STEP + STEP / 2}
+                r={R}
+                class={on ? "on" : "off"}
+                style={on ? `--d:${x * 9}ms` : undefined}
+              />
+            )),
+          )
+        }
+      </svg>
+    </section>
+
+    <section class="readings" aria-labelledby="readings-h">
+      <h1 id="readings-h" class="lede">
+        {`${profile.role}. ${profile.dayJob.title} at ${profile.dayJob.company}, in ${profile.location}.`}{" "}
+        On my own time, a Rust desktop app, a LaTeX editor for coding agents and a browser RPG.
+      </h1>
+
+      <div class="graph-row">
+        <figure class="lcd graph">
+          <svg
+            viewBox={`0 0 ${weeks.length * STEP} ${ROWS * STEP}`}
+            role="img"
+            aria-label={`Contributions per week over the last year. Busiest week: ${maxWeek}.`}
+          >
+            {
+              heights.map((h, x) =>
+                Array.from({ length: ROWS }, (_, y) => {
+                  const lit = ROWS - y <= h;
+                  const now = x === heights.length - 1 && lit;
+                  return (
+                    <circle
+                      cx={x * STEP + STEP / 2}
+                      cy={y * STEP + STEP / 2}
+                      r={R}
+                      class={now ? "on now" : lit ? "on" : "off"}
+                      style={lit ? `--d:${400 + x * 14}ms` : undefined}
+                    />
+                  );
+                }),
+              )
+            }
+          </svg>
+          <figcaption>
+            <span>{month(stats.from)}</span>
+            <span>Contributions per week</span>
+            <span>Now</span>
+          </figcaption>
+        </figure>
+
+        <dl class="readouts">
+          <div>
+            <dt>Contributions, last 12 months</dt>
+            <dd>{n(stats.total)}</dd>
+          </div>
+          <div>
+            <dt>In private repositories</dt>
+            <dd>{n(stats.private)}</dd>
+          </div>
+          <div>
+            <dt>Busiest week</dt>
+            <dd>{n(maxWeek)}</dd>
+          </div>
+          <div>
+            <dt>Languages</dt>
+            <dd class="small">{profile.languages.join(" ")}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="proj-h">
+      <h2 id="proj-h">Projects</h2>
+      <ul class="rows">
+        {
+          featured.map((p) => (
+            <li>
+              <h3>{p.name}</h3>
+              <div class="desc">
+                <p class="line">{p.line}</p>
+                <p class="story">{p.story}</p>
+              </div>
+              <p class="stack">{p.stack.join(" / ")}</p>
+              <p class="go">
+                {p.url && <a href={p.url}>Open</a>}
+                {p.repo && <a href={p.repo}>Source</a>}
+                {!p.url && !p.repo && <span class="private">Private source</span>}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="more-h">
+      <h2 id="more-h">Also built</h2>
+      <ul class="small-grid">
+        {
+          more.map((p) => (
+            <li>
+              <h3>{p.name}</h3>
+              <p>{p.line}</p>
+              <p class="stack">{p.stack.join(" / ")}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="work-h">
+      <h2 id="work-h">Work</h2>
+      <ul class="rows work">
+        {
+          timeline.map((t) => (
+            <li>
+              <h3>{t.what}</h3>
+              <div class="desc">
+                <p class="line">{t.where}</p>
+                <p class="story">{t.note}</p>
+              </div>
+              <p class="stack">{t.when}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <footer class="foot">
+      <p>Stats read from GitHub on {stats.fetchedAt}. This site is open source.</p>
+    </footer>
+  </main>
+</Base>
+
+<style>
+  .panel-page {
+    --alu: #d6d8d2;
+    --alu-line: #b9bcb4;
+    --lcd: #b9c6a6;
+    --lcd-edge: #8f9c7e;
+    --seg: #1f2a1b;
+    --ghost: rgb(31 42 27 / 0.07);
+    --ink: #1e211d;
+    --muted: #555a52;
+    --hot: #d4450c;
+
+    font-family: "Archivo Variable", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--alu);
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 20px 16px 4rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  @media (min-width: 720px) {
+    .panel-page {
+      padding: 28px 32px 6rem;
+    }
+  }
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 20px;
+  }
+  .brand {
+    margin: 0;
+    font-weight: 700;
+    font-stretch: 125%;
+    font-size: 1.05rem;
+  }
+  nav a {
+    margin-left: 1.25rem;
+  }
+  a {
+    color: var(--ink);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+  a:hover {
+    color: var(--hot);
+  }
+  a:focus-visible {
+    outline: 2px solid var(--hot);
+    outline-offset: 3px;
+  }
+
+  /* The LCD: a recessed, slightly green reflective glass. */
+  .lcd {
+    background: linear-gradient(170deg, #c3cfb1, var(--lcd) 60%, #b1bf9d);
+    border: 1px solid var(--lcd-edge);
+    border-radius: 6px;
+    box-shadow:
+      inset 0 2px 6px rgb(40 52 30 / 0.28),
+      inset 0 0 0 4px rgb(255 255 255 / 0.12),
+      0 1px 0 rgb(255 255 255 / 0.6);
+    padding: clamp(14px, 3vw, 32px);
+    margin: 0;
+  }
+  .lcd svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  circle.off {
+    fill: var(--ghost);
+  }
+  circle.on {
+    fill: var(--seg);
+    animation: light 0.24s steps(2, end) both;
+    animation-delay: var(--d, 0ms);
+  }
+  circle.now {
+    fill: var(--hot);
+    animation:
+      light 0.24s steps(2, end) both var(--d, 0ms),
+      blink 1.6s steps(2, jump-none) 2.4s infinite;
+  }
+  @keyframes light {
+    from {
+      fill: var(--ghost);
+    }
+  }
+  @keyframes blink {
+    50% {
+      fill: var(--ghost);
+    }
+  }
+
+  .lede {
+    font-weight: 500;
+    font-stretch: 100%;
+    font-size: clamp(1.3rem, 1rem + 1.4vw, 2rem);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    max-width: 38ch;
+    margin: 2.25rem 0 1.75rem;
+    text-wrap: pretty;
+  }
+
+  .graph-row {
+    display: grid;
+    gap: 20px;
+  }
+  @media (min-width: 900px) {
+    .graph-row {
+      grid-template-columns: 1fr 17rem;
+      align-items: start;
+    }
+  }
+  .graph figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-family: "Martian Mono Variable", ui-monospace, monospace;
+    font-stretch: 87.5%;
+    font-size: 0.7rem;
+    color: #3d4a33;
+    margin-top: 12px;
+  }
+
+  .readouts {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--alu-line);
+  }
+  @media (min-width: 900px) {
+    .readouts {
+      grid-template-columns: 1fr;
+      border-top: 0;
+    }
+  }
+  .readouts div {
+    border-bottom: 1px solid var(--alu-line);
+    padding: 12px 0;
+  }
+  .readouts dt {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .readouts dd {
+    margin: 2px 0 0;
+    font-family: "Martian Mono Variable", ui-monospace, monospace;
+    font-size: 1.6rem;
+    font-weight: 500;
+    font-stretch: 112.5%;
+    letter-spacing: -0.02em;
+  }
+  .readouts dd.small {
+    font-size: 0.85rem;
+    font-stretch: 100%;
+    letter-spacing: 0;
+    line-height: 1.5;
+    padding-top: 4px;
+  }
+
+  .block {
+    margin-top: clamp(3.5rem, 8vw, 6rem);
+  }
+  h2 {
+    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.6rem);
+    font-weight: 700;
+    font-stretch: 125%;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin: 0 0 1.25rem;
+  }
+
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--ink);
+  }
+  .rows li {
+    display: grid;
+    gap: 6px 24px;
+    padding: 20px 0 22px;
+    border-bottom: 1px solid var(--alu-line);
+  }
+  @media (min-width: 820px) {
+    .rows li {
+      grid-template-columns: 13rem 1fr 11rem 6rem;
+      align-items: baseline;
+    }
+  }
+  .rows h3 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 650;
+    font-stretch: 112%;
+    letter-spacing: -0.01em;
+  }
+  .rows p {
+    margin: 0;
+  }
+  .line {
+    font-weight: 550;
+  }
+  .story {
+    color: var(--muted);
+    max-width: 60ch;
+    margin-top: 4px !important;
+  }
+  .stack {
+    font-family: "Martian Mono Variable", ui-monospace, monospace;
+    font-stretch: 87.5%;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .go {
+    display: flex;
+    gap: 1rem;
+    font-weight: 600;
+  }
+  @media (min-width: 820px) {
+    .go {
+      justify-content: flex-end;
+    }
+  }
+  .private {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .small-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0 24px;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    border-top: 2px solid var(--ink);
+  }
+  .small-grid li {
+    padding: 16px 0 20px;
+    border-bottom: 1px solid var(--alu-line);
+  }
+  .small-grid h3 {
+    margin: 0 0 4px;
+    font-size: 1.05rem;
+    font-weight: 650;
+    font-stretch: 112%;
+  }
+  .small-grid p {
+    margin: 0 0 8px;
+    color: var(--muted);
+  }
+
+  .foot {
+    margin-top: 5rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+</style>

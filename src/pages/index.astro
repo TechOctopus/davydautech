@@ -1,0 +1,584 @@
+---
+// A cutting mat with my work spread on it. Pick things up and move them.
+import "@fontsource-variable/bricolage-grotesque";
+import Base from "../components/Base.astro";
+import HolttyDemo from "../components/HolttyDemo.astro";
+import { profile, timeline } from "../data/profile";
+import { projects } from "../data/projects";
+import stats from "../data/stats.json";
+
+const p = Object.fromEntries(projects.map((x) => [x.slug, x]));
+// What lies on the mat; everything else goes in the drawer below it.
+const onMat = ["quirilo", "holtty", "fleet", "home-server", "aetherveil"];
+const drawer = projects.filter((x) => !onMat.includes(x.slug));
+const n = (x: number) => x.toLocaleString("en");
+---
+
+<Base bg="#2d6a4f">
+  <main class="desk">
+    <section class="mat" aria-label="Projects on the desk" data-mat>
+      <p class="hint" aria-hidden="true">Pick things up and move them around.</p>
+      <button class="tidy" type="button" data-tidy>Tidy up</button>
+
+      <article class="item card name" style="--x:4%;--y:6%;--r:-2deg" data-item>
+        <h1>{profile.name}</h1>
+        <p>
+          {`${profile.role} in ${profile.location}. ${profile.dayJob.title} at ${profile.dayJob.company} by day.`}{" "}
+          Everything else on this desk I made in my own time.
+        </p>
+        <p class="links"><a href={profile.links.github}>GitHub</a></p>
+      </article>
+
+      <article class="item sheet quirilo" style="--x:52%;--y:4%;--r:3deg" data-item>
+        <span class="tape" aria-hidden="true"></span>
+        <h2>{p.quirilo.name}</h2>
+        <p class="tex" aria-hidden="true">
+          \section{'{'}Results{'}'}<br />
+          The agent rewrote this paragraph<span class="agent"><span class="caret"></span><span class="flag">Claude</span></span>
+        </p>
+        <p>{p.quirilo.line}</p>
+        <p><a href={p.quirilo.url}>Try it</a></p>
+      </article>
+
+      <figure class="item polaroid" style="--x:29%;--y:48%;--r:-2deg" data-item>
+        <HolttyDemo />
+        <figcaption>
+          <strong>{p.holtty.name}</strong>, my system monitor in Rust. This toy copy makes its
+          numbers up, and they climb when you play with the desk.
+          <a href={p.holtty.repo}>Source</a>
+        </figcaption>
+      </figure>
+
+      <article class="item note yellow" style="--x:6%;--y:52%;--r:2.5deg" data-item>
+        <h2>{p.fleet.name}</h2>
+        <p>{p.fleet.line}</p>
+      </article>
+
+      <article class="item server" style="--x:72%;--y:42%;--r:-4deg" data-item data-server>
+        <svg class="laptop" viewBox="0 0 200 118" aria-hidden="true">
+          <rect x="28" y="4" width="144" height="92" rx="7" class="lid" />
+          <g class="screen">
+            <rect x="35" y="11" width="130" height="78" rx="2" fill="#0b0b0b" />
+            <rect x="39" y="15" width="60" height="33" rx="3" class="panel" />
+            <rect x="101" y="15" width="60" height="33" rx="3" class="panel" />
+            <rect x="39" y="52" width="60" height="33" rx="3" class="panel" />
+            <rect x="101" y="52" width="60" height="33" rx="3" class="panel" />
+            <path d="M44 42h4M50 40h4M56 38h4M62 41h4M68 36h4M74 33h4M80 35h4M86 30h4M92 32h4" stroke="#7fcf5a" />
+            <path d="M106 42h4M112 42h4M118 41h4M124 41h4M130 40h4M136 40h4M142 39h4M148 39h4M154 39h4" stroke="#4d82ff" />
+            <path d="M44 79h4M50 78h4M56 76h4M62 75h4M68 73h4M74 74h4M80 72h4M86 72h4M92 71h4" stroke="#f2a13a" />
+            <path d="M106 79h4M112 74h4M118 79h4M124 70h4M130 79h4M136 77h4M142 66h4M148 79h4M154 75h4" stroke="#3cc9a6" />
+          </g>
+          <rect x="35" y="11" width="130" height="78" rx="2" class="off" />
+          <path d="M14 100h172l-8 12H22z" class="base" />
+          <circle cx="100" cy="106" r="2.2" class="led" />
+        </svg>
+        <h2>{p["home-server"].name}</h2>
+        <p>{p["home-server"].line}</p>
+        <button type="button" class="switch" role="switch" aria-checked="false" data-mode>
+          <span class="track" aria-hidden="true"><span class="knob"></span></span>
+          Server mode
+        </button>
+        <p class="mode-note" data-mode-note aria-live="polite">Screen and keyboard are on, like any laptop.</p>
+      </article>
+
+      <p class="item sticker" style="--x:80%;--y:20%;--r:12deg" data-item>
+        <strong>{n(stats.total)}</strong>
+        contributions this year
+      </p>
+
+      <article class="item note pink" style="--x:6%;--y:76%;--r:-1.5deg" data-item>
+        <h2>{p.aetherveil.name}</h2>
+        <p>{p.aetherveil.line}</p>
+      </article>
+    </section>
+
+    <section class="drawer" aria-labelledby="drawer-h">
+      <h2 id="drawer-h">In the drawer</h2>
+      <ul class="drawer-list">
+        {
+          drawer.map((x) => (
+              <li>
+                <h3>{x.name}</h3>
+                <p>{x.line}</p>
+              </li>
+            ))
+        }
+      </ul>
+
+      <h2>Where I work</h2>
+      <ul class="drawer-list">
+        {
+          timeline.map((t) => (
+            <li>
+              <h3>{t.what}, {t.where}</h3>
+              <p>{t.note}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </main>
+</Base>
+
+<script>
+  // Dragging is for mouse and trackpad on a wide screen. On phones the desk is a column
+  // and the finger scrolls the page.
+  const mat = document.querySelector<HTMLElement>("[data-mat]")!;
+  const items = [...mat.querySelectorAll<HTMLElement>("[data-item]")];
+  const canDrag = matchMedia("(pointer: fine) and (min-width: 900px)");
+  let top = items.length;
+
+  for (const el of items) {
+    let start: { x: number; y: number; dx: number; dy: number; moved: boolean } | null = null;
+
+    el.addEventListener("pointerdown", (e) => {
+      // Touching anything on the desk brings it to the top of the pile.
+      if (canDrag.matches) el.style.zIndex = String(++top);
+      if (!canDrag.matches || e.button !== 0 || (e.target as Element).closest("a, button, [data-nodrag]")) return;
+      const dx = parseFloat(el.dataset.dx ?? "0");
+      const dy = parseFloat(el.dataset.dy ?? "0");
+      start = { x: e.clientX, y: e.clientY, dx, dy, moved: false };
+      el.setPointerCapture(e.pointerId);
+      el.classList.add("lifted");
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!start) return;
+      const dx = start.dx + e.clientX - start.x;
+      const dy = start.dy + e.clientY - start.y;
+      el.dataset.dx = String(dx);
+      el.dataset.dy = String(dy);
+      el.style.setProperty("--dx", `${dx}px`);
+      el.style.setProperty("--dy", `${dy}px`);
+      start.moved = true;
+      // The toy Holtty on the desk listens for these.
+      document.dispatchEvent(new Event("desk:drag"));
+    });
+    const drop = () => {
+      if (start?.moved) document.dispatchEvent(new Event("desk:moved"));
+      start = null;
+      el.classList.remove("lifted");
+    };
+    el.addEventListener("pointerup", drop);
+    el.addEventListener("pointercancel", drop);
+  }
+
+  document.querySelector("[data-tidy]")!.addEventListener("click", () => {
+    document.dispatchEvent(new Event("desk:tidy"));
+    for (const el of items) {
+      el.classList.add("settling");
+      el.dataset.dx = el.dataset.dy = "0";
+      el.style.setProperty("--dx", "0px");
+      el.style.setProperty("--dy", "0px");
+      el.addEventListener("transitionend", () => el.classList.remove("settling"), { once: true });
+    }
+  });
+
+  // Brainhome's laptop/server switch, the same thing the real dashboard does to the laptop.
+  const server = document.querySelector<HTMLElement>("[data-server]")!;
+  const modeSwitch = server.querySelector<HTMLButtonElement>("[data-mode]")!;
+  const modeNote = server.querySelector<HTMLElement>("[data-mode-note]")!;
+  modeSwitch.addEventListener("click", () => {
+    const on = modeSwitch.getAttribute("aria-checked") !== "true";
+    modeSwitch.setAttribute("aria-checked", String(on));
+    server.classList.toggle("serving", on);
+    modeNote.textContent = on
+      ? "Screen and keyboard are off. It keeps running with the lid open."
+      : "Screen and keyboard are on, like any laptop.";
+  });
+</script>
+
+<style>
+  .desk {
+    --mat: #2d6a4f;
+    --mat-line: rgb(255 255 255 / 0.13);
+    --mat-line-strong: rgb(255 255 255 / 0.24);
+    --paper: #ffffff;
+    --ink: #16201a;
+    --muted: #4c5850;
+    --yellow: #ffe066;
+    --pink: #ff9ebb;
+    --sky: #9ad3f5;
+
+    font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+    color: var(--ink);
+    background-color: var(--mat);
+    background-image:
+      linear-gradient(var(--mat-line-strong) 1px, transparent 1px),
+      linear-gradient(90deg, var(--mat-line-strong) 1px, transparent 1px),
+      linear-gradient(var(--mat-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--mat-line) 1px, transparent 1px);
+    background-size:
+      120px 120px,
+      120px 120px,
+      24px 24px,
+      24px 24px;
+    background-position: 16px 16px;
+    min-height: 100vh;
+    line-height: 1.45;
+    overflow-x: clip;
+  }
+  a {
+    color: inherit;
+    font-weight: 650;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  a:focus-visible,
+  button:focus-visible {
+    outline: 3px solid var(--yellow);
+    outline-offset: 3px;
+  }
+
+  /* On phones: a loose column of things, each a little crooked. */
+  .mat {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 32px 16px 48px;
+  }
+  .hint,
+  .tidy {
+    display: none;
+  }
+  .item {
+    position: relative;
+    margin: 0;
+    transform: rotate(calc(var(--r) * 0.6));
+    box-shadow:
+      0 1px 1px rgb(0 0 0 / 0.18),
+      0 10px 24px -8px rgb(0 0 0 / 0.45);
+  }
+  .item h2 {
+    font-size: 1.5rem;
+    line-height: 1.05;
+    margin: 0 0 0.35em;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+  .item p {
+    margin: 0 0 0.6em;
+  }
+  .item p:last-child {
+    margin-bottom: 0;
+  }
+
+  .card {
+    background: var(--paper);
+    padding: 28px 26px;
+    border-radius: 4px;
+  }
+  .name h1 {
+    font-size: clamp(2.8rem, 1.6rem + 5vw, 5.4rem);
+    font-weight: 800;
+    font-variation-settings: "wdth" 75;
+    line-height: 0.88;
+    letter-spacing: -0.035em;
+    margin: 0 0 0.35em;
+  }
+  .name p {
+    font-size: 1.1rem;
+    max-width: 30ch;
+  }
+
+  .sheet {
+    background: var(--paper);
+    padding: 30px 26px 24px;
+    border-radius: 2px;
+  }
+  .tex {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: #f2f4f2;
+    padding: 10px 12px;
+    border-radius: 3px;
+    line-height: 1.6;
+  }
+  .agent {
+    position: relative;
+    display: inline-block;
+  }
+  .caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    background: #7c3aed;
+    vertical-align: -0.2em;
+    margin-left: 1px;
+    animation: caret 1.1s steps(2, jump-none) infinite;
+  }
+  .flag {
+    position: absolute;
+    left: 0;
+    bottom: 1.35em;
+    background: #7c3aed;
+    color: #fff;
+    font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+    font-size: 0.68rem;
+    font-weight: 650;
+    padding: 1px 6px;
+    border-radius: 3px 3px 3px 0;
+    white-space: nowrap;
+  }
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+  .tape {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 96px;
+    height: 26px;
+    translate: -50% 0;
+    rotate: -3deg;
+    background: rgb(255 255 255 / 0.55);
+    border-left: 1px dashed rgb(0 0 0 / 0.08);
+    border-right: 1px dashed rgb(0 0 0 / 0.08);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  }
+
+  .polaroid {
+    background: var(--paper);
+    padding: 12px 12px 18px;
+    border-radius: 2px;
+  }
+  .polaroid figcaption {
+    margin-top: 12px;
+    font-size: 1.05rem;
+  }
+  .polaroid figcaption a {
+    margin-left: 0.4em;
+  }
+
+  .note {
+    padding: 22px 22px 26px;
+    font-size: 1.05rem;
+  }
+  .yellow {
+    background: var(--yellow);
+  }
+  .pink {
+    background: var(--pink);
+  }
+
+  .server {
+    background: var(--sky);
+    padding: 18px 22px 22px;
+    border-radius: 10px;
+  }
+  .laptop {
+    display: block;
+    width: 100%;
+    max-width: 15rem;
+    margin: 0 auto 12px;
+  }
+  .laptop .lid {
+    fill: #2a2f2c;
+  }
+  .laptop .base {
+    fill: #3a403c;
+  }
+  .laptop .panel {
+    fill: #141414;
+    stroke: #2a2a2a;
+  }
+  .laptop path {
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    fill: none;
+  }
+  .laptop .off {
+    fill: #050505;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .laptop .led {
+    fill: #56606b;
+    transition: fill 0.3s;
+  }
+  .serving .laptop .off {
+    opacity: 1;
+  }
+  .serving .laptop .led {
+    fill: #49e08c;
+    filter: drop-shadow(0 0 3px #49e08c);
+  }
+  .switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font: inherit;
+    font-weight: 650;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    padding: 4px 0;
+    cursor: pointer;
+  }
+  .track {
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.22);
+    padding: 3px;
+    transition: background 0.2s;
+  }
+  .knob {
+    display: block;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+    transition: translate 0.2s cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+  .switch[aria-checked="true"] .track {
+    background: var(--ink);
+  }
+  .switch[aria-checked="true"] .knob {
+    translate: 18px 0;
+  }
+  .mode-note {
+    font-size: 0.9rem;
+    color: #24323a;
+    min-height: 2.6em;
+    margin-top: 4px !important;
+  }
+
+  .sticker {
+    align-self: flex-start;
+    width: 9.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--yellow);
+    display: grid;
+    place-content: center;
+    text-align: center;
+    padding: 1rem;
+    font-size: 0.85rem;
+    line-height: 1.15;
+    font-weight: 600;
+  }
+  .sticker strong {
+    display: block;
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  /* Wide screens with a mouse: everything lies loose on the mat and can be moved. */
+  @media (min-width: 900px) {
+    .mat {
+      display: block;
+      height: max(880px, 100vh);
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0;
+    }
+    .item {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--r));
+      transition: box-shadow 0.15s;
+      touch-action: none;
+    }
+    .card.name {
+      width: 30rem;
+    }
+    .sheet {
+      width: 21rem;
+    }
+    .polaroid {
+      width: 27rem;
+    }
+    .note {
+      width: 15rem;
+    }
+    .server {
+      width: 17.5rem;
+    }
+    .hint {
+      display: block;
+      position: absolute;
+      right: 24px;
+      bottom: 20px;
+      margin: 0;
+      color: rgb(255 255 255 / 0.75);
+      font-size: 0.95rem;
+    }
+    .tidy {
+      display: block;
+      position: absolute;
+      right: 24px;
+      bottom: 52px;
+      font: inherit;
+      font-weight: 650;
+      color: var(--ink);
+      background: var(--paper);
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 16px;
+      cursor: pointer;
+    }
+  }
+  @media (min-width: 900px) and (pointer: fine) {
+    .item {
+      cursor: grab;
+    }
+    .item.lifted {
+      cursor: grabbing;
+      transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(calc(var(--r) * 0.4)) scale(1.03);
+      box-shadow:
+        0 2px 2px rgb(0 0 0 / 0.15),
+        0 28px 40px -12px rgb(0 0 0 / 0.5);
+    }
+    .item.settling {
+      transition: transform 0.5s cubic-bezier(0.3, 1.3, 0.5, 1);
+    }
+  }
+
+  .drawer {
+    background: var(--paper);
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 40px 16px 64px;
+  }
+  @media (min-width: 720px) {
+    .drawer {
+      padding: 56px 48px 80px;
+      border-radius: 8px 8px 0 0;
+    }
+  }
+  .drawer > h2 {
+    font-size: clamp(1.8rem, 1.2rem + 2vw, 2.8rem);
+    font-weight: 800;
+    font-variation-settings: "wdth" 75;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin: 0 0 20px;
+  }
+  .drawer > h2:not(:first-child) {
+    margin-top: 56px;
+  }
+  .drawer-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 20px 40px;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  }
+  .drawer-list h3 {
+    margin: 0 0 4px;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  .drawer-list p {
+    margin: 0;
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,329 @@
+---
+// Direction A: the site as a typeset paper. A nod to the thesis and to Quirilo.
+import "@fontsource-variable/source-serif-4/opsz.css";
+import "@fontsource-variable/source-serif-4/opsz-italic.css";
+import Base from "../../components/Base.astro";
+import { profile, timeline } from "../../data/profile";
+import { featured, more } from "../../data/projects";
+import stats from "../../data/stats.json";
+
+// Weekly totals for Figure 2.
+const weeks: number[] = [];
+for (let i = 0; i < stats.days.length; i += 7) {
+  weeks.push(stats.days.slice(i, i + 7).reduce((a, b) => a + b, 0));
+}
+const maxWeek = Math.max(...weeks);
+const fmtMonth = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+
+// The reference list doubles as the link list; links in the text point at it.
+const refs = [
+  { key: "gh", text: "GitHub profile", url: profile.links.github },
+  ...featured
+    .filter((p) => p.url || p.repo)
+    .map((p) => ({ key: p.slug, text: p.name, url: (p.url ?? p.repo)! })),
+];
+const cite = (key: string) => refs.findIndex((r) => r.key === key) + 1;
+---
+
+<Base bg="#fdfdfc">
+  <main class="paper">
+    <header class="titleblock">
+      <h1>{profile.name}</h1>
+      <p class="affil">
+        {profile.dayJob.title}, {profile.dayJob.company}<br />
+        {profile.location}
+      </p>
+      <section class="abstract" aria-labelledby="abstract">
+        <h2 id="abstract">Abstract</h2>
+        <p>
+          I build software end to end: a LaTeX editor where coding agents write next to you, a
+          Rust system monitor drawn on the GPU, a browser RPG, and the tooling that keeps agents
+          configured across my machines. By day I write front ends at Zurich Insurance. This page
+          describes that work, roughly in the order I'd want you to read it.
+        </p>
+      </section>
+    </header>
+
+    <section aria-labelledby="s-work">
+      <h2 id="s-work"><span class="num">1</span>Work</h2>
+      {
+        timeline.map((t) => (
+          <p>
+            <span class="sc">{t.what}</span>, {t.where}.{" "}
+            {t.when && <span class="when">{t.when}. </span>}
+            {t.note}
+          </p>
+        ))
+      }
+    </section>
+
+    <section aria-labelledby="s-projects">
+      <h2 id="s-projects"><span class="num">2</span>Selected projects</h2>
+      {
+        featured.map((p, i) => (
+          <section class="project" aria-labelledby={`p-${p.slug}`}>
+            <h3 id={`p-${p.slug}`}>
+              <span class="num">2.{i + 1}</span>
+              {p.name}
+            </h3>
+            <p>
+              <em>{p.line}</em> {p.story}
+              {(p.url || p.repo) && (
+                <>
+                  {" "}
+                  <a class="cite" href={`#ref-${cite(p.slug)}`}>
+                    [{cite(p.slug)}]
+                  </a>
+                </>
+              )}
+            </p>
+            <aside class="sidenote">{p.stack.join(", ")}.</aside>
+            {p.image && (
+              <figure>
+                <img src={p.image} alt={`${p.name} running on Linux`} loading="lazy" width="1440" height="900" />
+                <figcaption>
+                  <span class="sc">Figure 1.</span> {p.name} on Linux: six readings, each a
+                  ten-minute dot-matrix graph.
+                </figcaption>
+              </figure>
+            )}
+          </section>
+        ))
+      }
+    </section>
+
+    <section aria-labelledby="s-more">
+      <h2 id="s-more"><span class="num">3</span>Other work</h2>
+      <dl class="more">
+        {
+          more.map((p) => (
+            <>
+              <dt>{p.name}</dt>
+              <dd>{p.line}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section aria-labelledby="s-activity">
+      <h2 id="s-activity"><span class="num">4</span>Activity</h2>
+      <p>
+        {`Between ${fmtMonth(stats.from)} and ${fmtMonth(stats.to)} I made ${stats.total.toLocaleString("en")} contributions on GitHub. ${stats.private.toLocaleString("en")} of them went to private repositories,`} which is why most of the work above has a description and no source.
+      </p>
+      <figure>
+        <svg
+          class="weeks"
+          viewBox={`0 0 ${weeks.length * 6} 60`}
+          preserveAspectRatio="none"
+          role="img"
+          aria-label={`Contributions per week, highest week ${maxWeek}`}
+        >
+          {
+            weeks.map((w, i) => {
+              const h = Math.max(0.5, (w / maxWeek) * 58);
+              return <rect x={i * 6 + 1} y={60 - h} width="4" height={h} />;
+            })
+          }
+        </svg>
+        <figcaption>
+          <span class="sc">Figure 2.</span>{" "}
+          {`Contributions per week, ${fmtMonth(stats.from)} to ${fmtMonth(stats.to)}. The busiest week had ${maxWeek}.`}
+        </figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="s-refs" class="refs">
+      <h2 id="s-refs">References</h2>
+      <ol>
+        {
+          refs.map((r, i) => (
+            <li id={`ref-${i + 1}`}>
+              {r.text}. <a href={r.url}>{r.url.replace(/^https:\/\//, "")}</a>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .paper {
+    --paper: #fdfdfc;
+    --ink: #1c1c21;
+    --muted: #5b5d66;
+    --rule: #d9d9de;
+    --link: #1d47b0;
+
+    font-family: "Source Serif 4 Variable", Georgia, serif;
+    font-optical-sizing: auto;
+    color: var(--ink);
+    background: var(--paper);
+    font-size: clamp(1.0625rem, 0.98rem + 0.3vw, 1.1875rem);
+    line-height: 1.6;
+    max-width: 34em;
+    margin: 0 auto;
+    padding: clamp(3rem, 8vw, 7rem) 16px 6rem;
+    font-feature-settings: "onum", "kern";
+    hanging-punctuation: first;
+  }
+
+  .titleblock {
+    text-align: center;
+    margin-bottom: 3.5em;
+  }
+  h1 {
+    font-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.6rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.012em;
+    margin: 0 0 0.6em;
+  }
+  .affil {
+    color: var(--muted);
+    margin: 0 0 2.5em;
+    line-height: 1.45;
+  }
+  .abstract {
+    text-align: justify;
+    hyphens: auto;
+    margin: 0 auto;
+    max-width: 29em;
+    font-size: 0.94em;
+  }
+  .abstract h2 {
+    font-size: 1em;
+    font-weight: 650;
+    text-align: center;
+    margin: 0 0 0.4em;
+  }
+  .abstract p {
+    margin: 0;
+  }
+
+  h2 {
+    font-size: 1.3em;
+    font-weight: 650;
+    margin: 2.4em 0 0.7em;
+    line-height: 1.25;
+  }
+  h3 {
+    font-size: 1.06em;
+    font-weight: 650;
+    margin: 1.8em 0 0.4em;
+  }
+  .num {
+    display: inline-block;
+    min-width: 2.2em;
+    font-feature-settings: "lnum";
+  }
+  p {
+    margin: 0;
+    text-align: justify;
+    hyphens: auto;
+  }
+  p + p {
+    text-indent: 1.5em;
+  }
+  .sc {
+    font-variant-caps: small-caps;
+    letter-spacing: 0.03em;
+  }
+  .when {
+    color: var(--muted);
+  }
+  a {
+    color: var(--link);
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.18em;
+  }
+  a:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  .cite {
+    text-decoration: none;
+    font-feature-settings: "lnum";
+  }
+
+  .project {
+    position: relative;
+  }
+  .sidenote {
+    color: var(--muted);
+    font-size: 0.82em;
+    line-height: 1.4;
+    margin-top: 0.4em;
+    font-style: italic;
+  }
+  @media (min-width: 1100px) {
+    .sidenote {
+      position: absolute;
+      left: calc(100% + 2.5rem);
+      top: 0.2em;
+      width: 12rem;
+      margin: 0;
+    }
+  }
+
+  figure {
+    margin: 1.8em 0;
+  }
+  figure img {
+    border: 1px solid var(--rule);
+  }
+  figcaption {
+    font-size: 0.86em;
+    color: var(--muted);
+    margin-top: 0.7em;
+    text-align: center;
+  }
+  .weeks {
+    width: 100%;
+    height: 7rem;
+    display: block;
+    fill: var(--ink);
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .more {
+    margin: 0;
+  }
+  .more dt {
+    font-weight: 650;
+    display: inline;
+  }
+  .more dt::after {
+    content: ".";
+  }
+  .more dd {
+    display: inline;
+    margin: 0 0 0 0.3em;
+  }
+  .more dd::after {
+    content: "";
+    display: block;
+    margin-bottom: 0.45em;
+  }
+
+  .refs h2 {
+    font-size: 1.1em;
+  }
+  .refs ol {
+    padding-left: 2.2em;
+    font-size: 0.9em;
+    margin: 0;
+  }
+  .refs li {
+    margin-bottom: 0.35em;
+    overflow-wrap: anywhere;
+  }
+  .refs li::marker {
+    content: "[" counter(list-item) "]\2002";
+  }
+  .refs li:target {
+    background: #e8eefc;
+  }
+</style>
