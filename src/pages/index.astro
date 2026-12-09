@@ -412,6 +412,55 @@ const backs: Back[] = [
     };
   }
 
+  const CAM_STORE = "desk:camera:v1";
+  let cameraReady = false;
+  let camSaveTimer: ReturnType<typeof setTimeout> | null = null;
+
+  function saveCameraNow() {
+    if (!cameraReady) return;
+    if (camSaveTimer) {
+      clearTimeout(camSaveTimer);
+      camSaveTimer = null;
+    }
+    try {
+      const wx = (vw() / 2 - cam.x) / cam.scale;
+      const wy = (vh() / 2 - cam.y) / cam.scale;
+      if (Number.isFinite(wx) && Number.isFinite(wy) && Number.isFinite(cam.scale)) {
+        localStorage.setItem(CAM_STORE, JSON.stringify({ wx, wy, scale: cam.scale }));
+      }
+    } catch {}
+  }
+
+  function scheduleSaveCamera() {
+    if (!cameraReady) return;
+    if (camSaveTimer) clearTimeout(camSaveTimer);
+    camSaveTimer = setTimeout(saveCameraNow, 150);
+  }
+
+  function loadCamera(): { wx: number; wy: number; scale: number } | null {
+    try {
+      const v = JSON.parse(localStorage.getItem(CAM_STORE) ?? "null");
+      if (
+        v &&
+        typeof v === "object" &&
+        typeof v.wx === "number" &&
+        Number.isFinite(v.wx) &&
+        typeof v.wy === "number" &&
+        Number.isFinite(v.wy) &&
+        typeof v.scale === "number" &&
+        Number.isFinite(v.scale)
+      ) {
+        return v;
+      }
+    } catch {}
+    return null;
+  }
+
+  addEventListener("pagehide", saveCameraNow);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) saveCameraNow();
+  });
+
   function renderCamera() {
     mat.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.scale})`;
     const major = 120 * cam.scale;
@@ -427,6 +476,7 @@ const backs: Back[] = [
     const viewCy = (vh() / 2 - cam.y) / cam.scale;
     const far = Math.hypot(viewCx - hc.x, viewCy - hc.y) > 280 || Math.abs(cam.scale - defaultScale()) > 0.16;
     homeBtn.dataset.away = far ? "1" : "0";
+    scheduleSaveCamera();
   }
 
   function setCamera(x: number, y: number, scale: number) {
@@ -1479,12 +1529,21 @@ const backs: Back[] = [
     }
   });
 
-  // Start centered on the linked card (if any) or the central Name card.
+  // Start on a linked card (if any), otherwise where the visitor last left off, or the intro card.
   const landed = itemFor(decodeURIComponent(location.hash.slice(1)));
-  centerOnItem(landed ?? hero, false, defaultScale());
   if (landed) {
+    centerOnItem(landed, false, defaultScale());
     flipOpen(landed, landed.querySelector("[data-flip-open]"), "fade");
+  } else {
+    const savedCam = loadCamera();
+    if (savedCam) {
+      const target = cameraForWorldPoint(savedCam.wx, savedCam.wy, clamp(savedCam.scale, minScale(), MAX_SCALE));
+      setCamera(target.x, target.y, target.scale);
+    } else {
+      centerOnItem(hero, false, defaultScale());
+    }
   }
+  cameraReady = true;
 
   dialog.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeFromUser));
   shade.addEventListener("click", closeFromUser);
