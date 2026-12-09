@@ -4,32 +4,75 @@ import "@fontsource-variable/bricolage-grotesque";
 import Base from "../components/Base.astro";
 import HolttyDemo from "../components/HolttyDemo.astro";
 import { profile, timeline } from "../data/profile";
-import { projects } from "../data/projects";
+import { projects, type Project } from "../data/projects";
 import stats from "../data/stats.json";
 
 const p = Object.fromEntries(projects.map((x) => [x.slug, x]));
-// What lies on the mat; everything else goes in the drawer below it.
-const onMat = ["quirilo", "holtty", "fleet", "home-server", "aetherveil"];
-const drawer = projects.filter((x) => !onMat.includes(x.slug));
+const w = Object.fromEntries(timeline.map((t) => [t.slug, t]));
 const n = (x: number) => x.toLocaleString("en");
+const clocks = [
+  ["Bratislava", "Europe/Bratislava"],
+  ["New York", "America/New_York"],
+  ["Tokyo", "Asia/Tokyo"],
+];
+
+// The back of every card that turns over, projects and work alike.
+type Back = {
+  slug: string;
+  name: string;
+  line: string;
+  media?: NonNullable<Project["details"]>["media"];
+  paragraphs: string[];
+  alsoIn?: string[];
+  facts: [string, string][];
+  actions: { label: string; href: string; ghost?: boolean }[];
+};
+const backs: Back[] = [
+  ...projects.map((x) => ({
+    slug: x.slug,
+    name: x.name,
+    line: x.line,
+    media: x.details?.media,
+    paragraphs: x.details?.paragraphs ?? [x.story],
+    alsoIn: x.details?.alsoIn,
+    facts: [
+      ["Built with", x.stack.join(", ")],
+      ["Code", x.repo ? "Open source" : "Private"],
+    ] as [string, string][],
+    actions: [
+      ...(x.url ? [{ label: `Open ${x.name}`, href: x.url }] : []),
+      ...(x.repo ? [{ label: "Source on GitHub", href: x.repo, ghost: true }] : []),
+    ],
+  })),
+  ...timeline.map((t) => ({
+    slug: t.slug,
+    name: t.what,
+    line: t.where,
+    paragraphs: t.details,
+    facts: (t.when ? [["When", t.when]] : []) as [string, string][],
+    actions: t.repo ? [{ label: "Co-simulation source", href: t.repo, ghost: true }] : [],
+  })),
+];
 ---
 
 <Base bg="#2d6a4f">
   <main class="desk">
     <section class="mat" aria-label="Projects on the desk" data-mat>
-      <p class="hint" aria-hidden="true">Pick things up and move them around.</p>
+      <p class="hint" aria-hidden="true">Move things around. Click one to turn it over.</p>
       <button class="tidy" type="button" data-tidy>Tidy up</button>
 
-      <article class="item card name" style="--x:4%;--y:6%;--r:-2deg" data-item>
+      <article class="item card name" style="--x:4%;--y:54px;--r:-2deg" data-item data-flip="about">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <h1>{profile.name}</h1>
         <p>
-          {`${profile.role} in ${profile.location}. ${profile.dayJob.title} at ${profile.dayJob.company} by day.`}{" "}
-          Everything else on this desk I made in my own time.
+          {`${profile.role} in ${profile.location}, ${profile.dayJob.title.toLowerCase()} at ${profile.dayJob.company}.`}{" "}
+          What I've built and worked on is on this desk. Turn a card over to read about it.
         </p>
         <p class="links"><a href={profile.links.github}>GitHub</a></p>
       </article>
 
-      <article class="item sheet quirilo" style="--x:52%;--y:4%;--r:3deg" data-item>
+      <article class="item sheet quirilo" style="--x:52%;--y:36px;--r:3deg" data-item data-flip="quirilo">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about Quirilo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <span class="tape" aria-hidden="true"></span>
         <h2>{p.quirilo.name}</h2>
         <p class="tex" aria-hidden="true">
@@ -40,7 +83,8 @@ const n = (x: number) => x.toLocaleString("en");
         <p><a href={p.quirilo.url}>Try it</a></p>
       </article>
 
-      <figure class="item polaroid" style="--x:29%;--y:48%;--r:-2deg" data-item>
+      <figure class="item polaroid" style="--x:29%;--y:432px;--r:-2deg" data-item data-flip="holtty">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about Holtty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <HolttyDemo />
         <figcaption>
           <strong>{p.holtty.name}</strong>, my system monitor in Rust. This toy copy makes its
@@ -49,12 +93,14 @@ const n = (x: number) => x.toLocaleString("en");
         </figcaption>
       </figure>
 
-      <article class="item note yellow" style="--x:6%;--y:52%;--r:2.5deg" data-item>
+      <article class="item note yellow" style="--x:6%;--y:468px;--r:2.5deg" data-item data-flip="fleet">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about fleet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <h2>{p.fleet.name}</h2>
         <p>{p.fleet.line}</p>
       </article>
 
-      <article class="item server" style="--x:72%;--y:42%;--r:-4deg" data-item data-server>
+      <article class="item server" style="--x:72%;--y:378px;--r:-4deg" data-item data-server data-flip="home-server">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about Brainhome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <svg class="laptop" viewBox="0 0 200 118" aria-hidden="true">
           <rect x="28" y="4" width="144" height="92" rx="7" class="lid" />
           <g class="screen">
@@ -81,43 +127,166 @@ const n = (x: number) => x.toLocaleString("en");
         <p class="mode-note" data-mode-note aria-live="polite">Screen and keyboard are on, like any laptop.</p>
       </article>
 
-      <p class="item sticker" style="--x:80%;--y:20%;--r:12deg" data-item>
+      <p class="item sticker" style="--x:80%;--y:180px;--r:12deg" data-item>
         <strong>{n(stats.total)}</strong>
         contributions this year
       </p>
 
-      <article class="item note pink" style="--x:6%;--y:76%;--r:-1.5deg" data-item>
+      <article class="item note pink" style="--x:6%;--y:684px;--r:-1.5deg" data-item data-flip="aetherveil">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about Aetherveil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <h2>{p.aetherveil.name}</h2>
         <p>{p.aetherveil.line}</p>
       </article>
-    </section>
 
-    <section class="drawer" aria-labelledby="drawer-h">
-      <h2 id="drawer-h">In the drawer</h2>
-      <ul class="drawer-list">
-        {
-          drawer.map((x) => (
-              <li>
-                <h3>{x.name}</h3>
-                <p>{x.line}</p>
-              </li>
+      <article class="item ticket" style="--x:3%;--y:960px;--r:-5deg" data-item data-flip="nehnutelnosti-alt">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about nehnutelnosti-alt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
+        <p class="ticket-head" aria-hidden="true">Bratislava, zone 100</p>
+        <h2>{p["nehnutelnosti-alt"].name}</h2>
+        <p>{p["nehnutelnosti-alt"].line}</p>
+        <p><a href={p["nehnutelnosti-alt"].url}>See the demo</a></p>
+      </article>
+
+      <article class="item index-card" style="--x:30%;--y:1000px;--r:2deg" data-item data-flip="bord">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about Bord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
+        <h2>{p.bord.name}</h2>
+        <p>{p.bord.line}</p>
+      </article>
+
+      <article class="item badge" style="--x:59%;--y:930px;--r:-3deg" data-item data-flip="work-zurich">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about my work at Zurich Insurance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
+        <span class="badge-slot" aria-hidden="true"></span>
+        <p class="badge-org">{w["work-zurich"].where}</p>
+        <div class="badge-body">
+          <h2>{w["work-zurich"].what}</h2>
+          <p>{profile.location}</p>
+        </div>
+      </article>
+
+      <article class="item pixel" style="--x:82%;--y:1020px;--r:6deg" data-item data-flip="display-core">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about display-core"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
+        <span class="pixel-screen" aria-hidden="true"></span>
+        <h2>{p["display-core"].name}</h2>
+        <p>{p["display-core"].line}</p>
+      </article>
+
+      <article class="item thesis" style="--x:6%;--y:1290px;--r:3deg" data-item data-flip="work-thesis">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about my master's thesis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
+        <p class="thesis-kind">{w["work-thesis"].what}</p>
+        <h2>Laboratory for human–machine interaction in connected automated mobility</h2>
+        <p class="thesis-school">FIIT STU, Bratislava</p>
+      </article>
+
+      <article class="item clocks" style="--x:34%;--y:1330px;--r:-2deg" data-item data-flip="timeless">
+        <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about Timeless"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
+        <div class="clock-row" aria-hidden="true">
+          {
+            clocks.map(([city, tz]) => (
+              <div class="clock" data-tz={tz}>
+                <svg viewBox="0 0 40 40">
+                  <circle cx="20" cy="20" r="18" class="face" />
+                  <line class="h" x1="20" y1="20" x2="20" y2="11" />
+                  <line class="m" x1="20" y1="20" x2="20" y2="6" />
+                  <circle cx="20" cy="20" r="1.8" class="pin" />
+                </svg>
+                <span>{city}</span>
+              </div>
             ))
-        }
-      </ul>
+          }
+        </div>
+        <h2>{p.timeless.name}</h2>
+        <p>{p.timeless.line}</p>
+      </article>
 
-      <h2>Where I work</h2>
-      <ul class="drawer-list">
-        {
-          timeline.map((t) => (
-            <li>
-              <h3>{t.what}, {t.where}</h3>
-              <p>{t.note}</p>
-            </li>
-          ))
-        }
-      </ul>
+      <p class="item tag" style="--x:68%;--y:1420px;--r:4deg" data-item>
+        This desk is open source. <a href={profile.links.source}>Read the code</a>
+      </p>
     </section>
   </main>
+
+  <!-- The backs of the cards. A copy goes into the dialog when a card is turned over. -->
+  <template data-back="about">
+    <header class="back-head">
+      <h2>{profile.name}</h2>
+      <p class="back-line">{`${profile.role} in ${profile.location}.`}</p>
+    </header>
+    <div class="back-body">
+      <p>{profile.summary}</p>
+      <p>
+        Most of my code lives in private repositories, so this desk shows what each project does
+        and what was hard about it rather than the source. Turn any card over to read more.
+      </p>
+    </div>
+    <h3>Work</h3>
+    <ul class="back-list">
+      {
+        timeline.map((t) => (
+          <li>
+            <strong>{t.what}</strong>, {t.where}
+            {t.when && <span class="back-muted"> {t.when}</span>}
+            <br />
+            <span class="back-muted">{t.note}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="back-actions">
+      <a class="btn" href={profile.links.github}>GitHub</a>
+      {profile.links.linkedin && <a class="btn" href={profile.links.linkedin}>LinkedIn</a>}
+      {profile.links.email && <a class="btn" href={`mailto:${profile.links.email}`}>Email</a>}
+    </p>
+  </template>
+  {
+    backs.map((x) => (
+      <template data-back={x.slug}>
+        <header class="back-head">
+          <h2>{x.name}</h2>
+          <p class="back-line">{x.line}</p>
+        </header>
+        {x.media?.kind === "video" && (
+          <video class="back-media" src={x.media.src} poster={x.media.poster} autoplay muted loop playsinline aria-label={x.media.alt} />
+        )}
+        {x.media?.kind === "image" && <img class="back-media" src={x.media.src} alt={x.media.alt} />}
+        <div class="back-body">
+          {x.paragraphs.map((t) => <p>{t}</p>)}
+        </div>
+        {x.alsoIn && (
+          <>
+            <h3>Also in it</h3>
+            <ul class="back-list dotted">
+              {x.alsoIn.map((t) => <li>{t}</li>)}
+            </ul>
+          </>
+        )}
+        {x.facts.length > 0 && (
+          <dl class="back-facts">
+            {x.facts.map(([k, v]) => (
+              <>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </>
+            ))}
+          </dl>
+        )}
+        {x.actions.length > 0 && (
+          <p class="back-actions">
+            {x.actions.map((a) => (
+              <a class:list={["btn", { ghost: a.ghost }]} href={a.href}>
+                {a.label}
+              </a>
+            ))}
+          </p>
+        )}
+      </template>
+    ))
+  }
+
+  <dialog class="flip-dialog" data-dialog aria-label="Project details">
+    <div class="flip-shade" data-shade></div>
+    <article class="flip-panel" data-panel>
+      <button type="button" class="flip-close" data-close>Close</button>
+      <div data-panel-body></div>
+    </article>
+  </dialog>
 </Base>
 
 <script>
@@ -154,13 +323,186 @@ const n = (x: number) => x.toLocaleString("en");
       document.dispatchEvent(new Event("desk:drag"));
     });
     const drop = () => {
-      if (start?.moved) document.dispatchEvent(new Event("desk:moved"));
+      if (start?.moved) {
+        document.dispatchEvent(new Event("desk:moved"));
+        // The click that follows a drag must not turn the card over.
+        el.dataset.dragged = "1";
+        setTimeout(() => delete el.dataset.dragged, 0);
+      }
       start = null;
       el.classList.remove("lifted");
     };
     el.addEventListener("pointerup", drop);
     el.addEventListener("pointercancel", drop);
+
+    if (el.dataset.flip) {
+      el.addEventListener("click", (e) => {
+        const t = e.target as Element;
+        const viaButton = t.closest("[data-flip-open]");
+        if (!viaButton && (el.dataset.dragged || t.closest("a, button, [data-nodrag]"))) return;
+        flipOpen(el, (viaButton as HTMLElement) ?? el.querySelector("[data-flip-open]"));
+      });
+    }
   }
+
+  // ---- Turning a card over -------------------------------------------------------------
+  // The card lifts off the mat, flies to the middle and turns edge-on; at that moment the
+  // panel with its back takes over, already edge-on, and finishes the turn. Closing runs
+  // the same thing backwards and lays the card down where it was.
+  const dialog = document.querySelector<HTMLDialogElement>("[data-dialog]")!;
+  const panel = dialog.querySelector<HTMLElement>("[data-panel]")!;
+  const panelBody = dialog.querySelector<HTMLElement>("[data-panel-body]")!;
+  const shade = dialog.querySelector<HTMLElement>("[data-shade]")!;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const P = "perspective(1600px)";
+  let current: {
+    item: HTMLElement;
+    trigger: HTMLElement | null;
+    front: HTMLElement;
+    from: { x: number; y: number; rot: number };
+    k: number;
+    s: number;
+  } | null = null;
+  let busy = false;
+
+  function backColor(item: HTMLElement) {
+    const bg = getComputedStyle(item).backgroundColor;
+    const [r, g, b] = (bg.match(/[\d.]+/g) ?? ["255", "255", "255"]).map(Number);
+    const light = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    return light < 0.5 ? "#ffffff" : bg;
+  }
+
+  function rotationOf(el: HTMLElement) {
+    const m = getComputedStyle(el).transform;
+    if (!m || m === "none") return 0;
+    const [a, b] = m.slice(m.indexOf("(") + 1, -1).split(",").map(Number);
+    return (Math.atan2(b, a) * 180) / Math.PI;
+  }
+
+  function cloneFront(item: HTMLElement) {
+    const front = item.cloneNode(true) as HTMLElement;
+    front.removeAttribute("data-item");
+    front.classList.remove("lifted", "settling");
+    front.classList.add("flip-front");
+    front.setAttribute("aria-hidden", "true");
+    front.inert = true;
+    // Canvases come out of cloneNode blank; copy what the toy Holtty has drawn.
+    const src = item.querySelectorAll("canvas");
+    front.querySelectorAll("canvas").forEach((c, i) => {
+      c.width = src[i].width;
+      c.height = src[i].height;
+      c.getContext("2d")?.drawImage(src[i], 0, 0);
+    });
+    return front;
+  }
+
+  async function flipOpen(item: HTMLElement, trigger: HTMLElement | null) {
+    if (busy || dialog.open) return;
+    const tpl = document.querySelector<HTMLTemplateElement>(`template[data-back="${item.dataset.flip}"]`);
+    if (!tpl) return;
+    busy = true;
+    panelBody.replaceChildren(tpl.content.cloneNode(true));
+    panel.style.setProperty("--panel-bg", backColor(item));
+    panel.scrollTop = 0;
+    panel.style.visibility = "hidden";
+    dialog.showModal();
+    dialog.querySelector<HTMLElement>("[data-close]")!.focus();
+
+    const r = item.getBoundingClientRect();
+    const w0 = item.offsetWidth;
+    const h0 = item.offsetHeight;
+    const from = { x: r.left + r.width / 2, y: r.top + r.height / 2, rot: rotationOf(item) };
+    const pr = panel.getBoundingClientRect();
+    const to = { x: pr.left + pr.width / 2, y: pr.top + pr.height / 2 };
+    const k = Math.min(1.6, Math.sqrt(pr.height / h0));
+    const s = (h0 * k) / pr.height;
+
+    const front = cloneFront(item);
+    Object.assign(front.style, {
+      position: "fixed",
+      left: `${from.x - w0 / 2}px`,
+      top: `${from.y - h0 / 2}px`,
+      width: `${w0}px`,
+      height: `${h0}px`,
+      margin: "0",
+      transform: `rotate(${from.rot}deg)`,
+    });
+    current = { item, trigger, front, from, k, s };
+    shade.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "forwards" });
+
+    if (reduceMotion.matches) {
+      panel.style.visibility = "";
+      await panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 }).finished;
+      busy = false;
+      return;
+    }
+
+    dialog.append(front);
+    item.style.visibility = "hidden";
+    await front.animate(
+      [
+        { transform: `${P} translate(0, 0) rotate(${from.rot}deg) rotateY(0deg)` },
+        { transform: `${P} translate(${to.x - from.x}px, ${to.y - from.y}px) rotate(0deg) scale(${k}) rotateY(90deg)` },
+      ],
+      { duration: 280, easing: "cubic-bezier(0.45, 0, 0.9, 0.55)", fill: "forwards" },
+    ).finished;
+    front.remove();
+    panel.style.visibility = "";
+    await panel.animate(
+      [
+        { transform: `${P} scale(${s}) rotateY(-90deg)` },
+        { transform: `${P} scale(1) rotateY(0deg)` },
+      ],
+      { duration: 380, easing: "cubic-bezier(0.15, 0.6, 0.3, 1)" },
+    ).finished;
+    busy = false;
+  }
+
+  async function flipClose() {
+    if (busy || !current) return;
+    busy = true;
+    const { item, trigger, front, from, k, s } = current;
+    shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" });
+
+    if (!reduceMotion.matches) {
+      const pr = panel.getBoundingClientRect();
+      const to = { x: pr.left + pr.width / 2, y: pr.top + pr.height / 2 };
+      await panel.animate(
+        [
+          { transform: `${P} scale(1) rotateY(0deg)` },
+          { transform: `${P} scale(${s}) rotateY(-90deg)` },
+        ],
+        { duration: 240, easing: "cubic-bezier(0.5, 0, 0.9, 0.5)", fill: "forwards" },
+      ).finished;
+      panel.style.visibility = "hidden";
+      panel.getAnimations().forEach((a) => a.cancel());
+      dialog.append(front);
+      await front.animate(
+        [
+          { transform: `${P} translate(${to.x - from.x}px, ${to.y - from.y}px) rotate(0deg) scale(${k}) rotateY(90deg)` },
+          { transform: `${P} translate(0, 0) rotate(${from.rot}deg) rotateY(0deg)` },
+        ],
+        { duration: 340, easing: "cubic-bezier(0.1, 0.5, 0.3, 1)", fill: "forwards" },
+      ).finished;
+      front.remove();
+    }
+
+    item.style.visibility = "";
+    dialog.close();
+    panel.style.visibility = "";
+    panelBody.replaceChildren();
+    shade.getAnimations().forEach((a) => a.cancel());
+    current = null;
+    busy = false;
+    trigger?.focus({ preventScroll: true });
+  }
+
+  dialog.querySelector("[data-close]")!.addEventListener("click", flipClose);
+  shade.addEventListener("click", flipClose);
+  dialog.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    flipClose();
+  });
 
   document.querySelector("[data-tidy]")!.addEventListener("click", () => {
     document.dispatchEvent(new Event("desk:tidy"));
@@ -172,6 +514,27 @@ const n = (x: number) => x.toLocaleString("en");
       el.addEventListener("transitionend", () => el.classList.remove("settling"), { once: true });
     }
   });
+
+  // Timeless: real local time in three cities, with a dark face at night.
+  const clockEls = [...document.querySelectorAll<HTMLElement>("[data-tz]")];
+  function tickClocks() {
+    const now = new Date();
+    for (const c of clockEls) {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: c.dataset.tz,
+        hour: "numeric",
+        minute: "numeric",
+        hourCycle: "h23",
+      }).formatToParts(now);
+      const h = Number(parts.find((x) => x.type === "hour")?.value ?? 0);
+      const m = Number(parts.find((x) => x.type === "minute")?.value ?? 0);
+      c.querySelector(".h")!.setAttribute("transform", `rotate(${(h % 12) * 30 + m * 0.5} 20 20)`);
+      c.querySelector(".m")!.setAttribute("transform", `rotate(${m * 6} 20 20)`);
+      c.classList.toggle("night", h < 6 || h >= 20);
+    }
+  }
+  tickClocks();
+  setInterval(tickClocks, 15000);
 
   // Brainhome's laptop/server switch, the same thing the real dashboard does to the laptop.
   const server = document.querySelector<HTMLElement>("[data-server]")!;
@@ -198,6 +561,9 @@ const n = (x: number) => x.toLocaleString("en");
     --yellow: #ffe066;
     --pink: #ff9ebb;
     --sky: #9ad3f5;
+    --peach: #ffc29a;
+    --navy: #1f2b46;
+    --gold: #e2c27a;
 
     font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
     color: var(--ink);
@@ -473,7 +839,7 @@ const n = (x: number) => x.toLocaleString("en");
   @media (min-width: 900px) {
     .mat {
       display: block;
-      height: max(880px, 100vh);
+      height: 1760px;
       max-width: 1280px;
       margin: 0 auto;
       padding: 0;
@@ -501,20 +867,47 @@ const n = (x: number) => x.toLocaleString("en");
     .server {
       width: 17.5rem;
     }
+    .ticket {
+      width: 17rem;
+    }
+    .index-card {
+      width: 20rem;
+    }
+    .badge {
+      width: 16rem;
+    }
+    .pixel {
+      width: 12rem;
+    }
+    .thesis {
+      width: 15rem;
+    }
+    .clocks {
+      width: 20rem;
+    }
+    .tag {
+      width: 15rem;
+    }
+    /* The hint and Tidy up stay in the corner of the window while you scroll the desk. */
     .hint {
       display: block;
-      position: absolute;
-      right: 24px;
-      bottom: 20px;
+      position: fixed;
+      right: 128px;
+      bottom: 22px;
+      z-index: 9000;
       margin: 0;
-      color: rgb(255 255 255 / 0.75);
-      font-size: 0.95rem;
+      color: #fff;
+      background: rgb(12 32 23 / 0.7);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.9rem;
     }
     .tidy {
       display: block;
-      position: absolute;
+      position: fixed;
       right: 24px;
-      bottom: 52px;
+      bottom: 20px;
+      z-index: 9000;
       font: inherit;
       font-weight: 650;
       color: var(--ink);
@@ -541,44 +934,415 @@ const n = (x: number) => x.toLocaleString("en");
     }
   }
 
-  .drawer {
-    background: var(--paper);
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 40px 16px 64px;
+  /* The turn-over button in a card's corner. */
+  .flip-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.07);
+    color: var(--ink);
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.15s, rotate 0.3s;
+  }
+  .flip-btn:hover {
+    background: rgb(0 0 0 / 0.14);
+    rotate: 30deg;
+  }
+  .flip-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .polaroid .flip-btn {
+    top: auto;
+    bottom: 10px;
+  }
+  .polaroid figcaption {
+    padding-right: 34px;
+  }
+  .sheet .flip-btn {
+    top: 14px;
+  }
+
+  /* ---- The dialog with a card's back ---- */
+  .flip-dialog {
+    --paper: #ffffff;
+    --ink: #16201a;
+    --muted: #4c5850;
+    --yellow: #ffe066;
+    --pink: #ff9ebb;
+    --sky: #9ad3f5;
+
+    font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+    color: var(--ink);
+    line-height: 1.5;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+  }
+  .flip-dialog[open] {
+    display: grid;
+    place-items: center;
+  }
+  .flip-dialog::backdrop {
+    background: transparent;
+  }
+  .flip-shade {
+    position: absolute;
+    inset: 0;
+    background: rgb(12 32 23 / 0.62);
+    opacity: 0;
+  }
+  .flip-panel {
+    --panel-bg: var(--paper);
+    position: relative;
+    width: min(760px, calc(100vw - 24px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--panel-bg);
+    border-radius: 10px;
+    padding: 28px 22px 32px;
+    box-shadow:
+      0 2px 4px rgb(0 0 0 / 0.2),
+      0 30px 60px -20px rgb(0 0 0 / 0.6);
   }
   @media (min-width: 720px) {
-    .drawer {
-      padding: 56px 48px 80px;
-      border-radius: 8px 8px 0 0;
+    .flip-panel {
+      padding: 44px 48px 48px;
     }
   }
-  .drawer > h2 {
-    font-size: clamp(1.8rem, 1.2rem + 2vw, 2.8rem);
+  .flip-close {
+    position: sticky;
+    top: 0;
+    float: right;
+    margin: -12px -8px 0 12px;
+    font: inherit;
+    font-weight: 650;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: rgb(255 255 255 / 0.75);
+    border: 1.5px solid rgb(0 0 0 / 0.15);
+    border-radius: 999px;
+    padding: 5px 14px;
+    cursor: pointer;
+    z-index: 1;
+  }
+  .flip-close:hover {
+    background: #fff;
+  }
+  .flip-close:focus-visible,
+  .flip-panel a:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .flip-front {
+    z-index: 2;
+    pointer-events: none;
+    backface-visibility: hidden;
+  }
+  .flip-panel {
+    backface-visibility: hidden;
+  }
+
+  .back-head h2 {
+    font-size: clamp(2.2rem, 1.4rem + 3.4vw, 3.6rem);
     font-weight: 800;
     font-variation-settings: "wdth" 75;
-    letter-spacing: -0.03em;
-    line-height: 1;
-    margin: 0 0 20px;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    margin: 0 0 10px;
   }
-  .drawer > h2:not(:first-child) {
-    margin-top: 56px;
+  .back-line {
+    font-size: 1.2rem;
+    font-weight: 550;
+    margin: 0 0 24px;
+    max-width: 36ch;
   }
-  .drawer-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 20px 40px;
-    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  .back-media {
+    width: 100%;
+    border-radius: 6px;
+    margin: 0 0 24px;
+    background: #000;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
   }
-  .drawer-list h3 {
-    margin: 0 0 4px;
+  .back-body p {
+    margin: 0 0 14px;
+    max-width: 62ch;
+    font-size: 1.05rem;
+  }
+  .flip-panel h3 {
     font-size: 1.15rem;
-    font-weight: 700;
+    font-weight: 750;
+    margin: 26px 0 8px;
   }
-  .drawer-list p {
+  .back-list {
     margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+    max-width: 62ch;
+  }
+  .back-list.dotted {
+    gap: 4px;
+    padding-left: 1.1em;
+    list-style: disc;
+  }
+  .back-muted {
     color: var(--muted);
+  }
+  .back-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 20px;
+    margin: 26px 0 0;
+    padding-top: 18px;
+    border-top: 1.5px dashed rgb(0 0 0 / 0.22);
+  }
+  .back-facts dt {
+    font-weight: 650;
+  }
+  .back-facts dd {
+    margin: 0;
+  }
+  .back-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 26px 0 0;
+  }
+  .btn {
+    display: inline-block;
+    text-decoration: none;
+    font-weight: 700;
+    color: #fff;
+    background: var(--ink);
+    border-radius: 999px;
+    padding: 9px 18px;
+  }
+  .btn.ghost {
+    color: var(--ink);
+    background: transparent;
+    border: 2px solid var(--ink);
+    padding: 7px 16px;
+  }
+
+  /* ---- The second half of the desk ---- */
+  .ticket {
+    background: var(--peach);
+    padding: 18px 24px 22px 34px;
+    border-radius: 6px;
+    /* Punched holes along the left edge. */
+    -webkit-mask: radial-gradient(circle at 0 50%, transparent 7px, #000 7.5px) 0 0 / 100% 22px;
+    mask: radial-gradient(circle at 0 50%, transparent 7px, #000 7.5px) 0 0 / 100% 22px;
+  }
+  .ticket-head {
+    font-size: 0.75rem;
+    font-weight: 650;
+    border-bottom: 1.5px dashed rgb(0 0 0 / 0.35);
+    padding-bottom: 6px;
+    margin-bottom: 10px !important;
+  }
+
+  .index-card {
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(#f2a0a0, #f2a0a0),
+      repeating-linear-gradient(transparent 0 25px, #cfe0f3 25px 26px);
+    background-size:
+      100% 1.5px,
+      100% 100%;
+    background-position:
+      0 50px,
+      0 60px;
+    background-repeat: no-repeat;
+    padding: 16px 22px 24px;
+    line-height: 26px;
+    border-radius: 2px;
+  }
+  .index-card h2 {
+    margin-bottom: 18px;
+  }
+
+  .badge {
+    background: var(--paper);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .badge-slot {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    translate: -50% 0;
+    width: 46px;
+    height: 9px;
+    border-radius: 5px;
+    background: var(--mat);
+  }
+  .badge-org {
+    background: var(--ink);
+    color: #fff;
+    font-weight: 700;
+    margin: 0 !important;
+    padding: 32px 20px 12px;
+  }
+  .badge-body {
+    padding: 16px 20px 22px;
+  }
+  .badge .flip-btn,
+  .pixel .flip-btn {
+    color: #fff;
+    background: rgb(255 255 255 / 0.16);
+  }
+  .badge .flip-btn {
+    top: 24px;
+  }
+
+  .pixel {
+    background: #1c1b26;
+    color: #ecebf5;
+    padding: 16px 16px 18px;
+    border-radius: 8px;
+  }
+  .pixel-screen {
+    display: block;
+    aspect-ratio: 1;
+    margin: 26px 0 14px;
+    border: 7px solid #2c2b3a;
+    border-radius: 3px;
+    background:
+      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.38) 0 1px, transparent 1px 6px),
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.38) 0 1px, transparent 1px 6px),
+      conic-gradient(from 210deg at 36% 42%, #ff5fa2, #ffb347, #f9f871, #5ee6a8, #4d8cff, #b56bff, #ff5fa2);
+  }
+  .pixel h2 {
+    font-size: 1.25rem;
+  }
+  .pixel p {
+    font-size: 0.9rem;
+    color: #c4c2d6;
+  }
+
+  .thesis {
+    background: var(--navy);
+    color: var(--gold);
+    border-left: 12px solid #141d33;
+    border-radius: 3px 8px 8px 3px;
+    padding: 40px 26px 26px;
+    min-height: 21rem;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+  }
+  .thesis-kind {
+    font-size: 0.85rem;
+    opacity: 0.85;
+    margin-bottom: 26px !important;
+  }
+  .thesis h2 {
+    font-size: 1.3rem;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .thesis-school {
+    margin-top: auto !important;
+    font-size: 0.85rem;
+    opacity: 0.85;
+  }
+  .thesis .flip-btn {
+    color: var(--gold);
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  .clocks {
+    background: var(--paper);
+    padding: 22px 22px 24px;
+    border-radius: 6px;
+  }
+  .clock-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .clock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .clock svg {
+    width: 58px;
+    height: 58px;
+  }
+  .clock .face {
+    fill: #eef2ee;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .clock line {
+    stroke: var(--ink);
+    stroke-linecap: round;
+  }
+  .clock .h {
+    stroke-width: 2.6;
+  }
+  .clock .m {
+    stroke-width: 1.6;
+  }
+  .clock .pin {
+    fill: var(--ink);
+  }
+  .clock.night .face {
+    fill: var(--ink);
+  }
+  .clock.night line {
+    stroke: #fff;
+  }
+  .clock.night .pin {
+    fill: #fff;
+  }
+
+  .tag {
+    background: var(--paper);
+    padding: 14px 18px;
+    border-radius: 4px;
+    font-size: 0.95rem;
+  }
+  .tag a {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 899px) {
+    .badge,
+    .thesis,
+    .tag {
+      max-width: 21rem;
+    }
+    .pixel {
+      max-width: 14rem;
+    }
   }
 </style>
