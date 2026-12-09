@@ -110,6 +110,16 @@ export const projects: Project[] = [
     stack: ["Node", "SQLite", "MapLibre"],
     url: "https://techoctopus.github.io/nehnutelnosti-alt/",
     repo: "https://github.com/TechOctopus/nehnutelnosti-alt",
+    details: {
+      media: { kind: "image", src: "/media/nehnutelnosti-alt.jpg", alt: "Listings in Bratislava, each with public-transport times to two places, next to a map of prices" },
+      paragraphs: [
+        "I built it while looking for a flat in Bratislava. It's an alternative front end for nehnutelnosti.sk that puts the two things I cared about on every listing: how long the commute takes, and what the rent really costs.",
+        "Add your places, like work or family, and each listing shows door-to-door public-transport time with lines and transfers, from the open Transitous routing API. Click a time to draw the route on the map.",
+        "Energy and service charges are read from the listing's structured data or parsed out of free text in Slovak, so a price reads 1 100 € (800 € + 300 €). Values found in free text are marked as approximate.",
+        "Everything is cached in SQLite, and requests to the portal go through a polite queue with a daily budget. The demo is a static snapshot of about 40 listings.",
+      ],
+      alsoIn: ["Photo carousel on every listing", "Price history and bumped dates", "Favourites, hidden listings and notes", "Light and dark themes"],
+    },
   },
   {
     slug: "aetherveil",
@@ -130,14 +140,29 @@ export const projects: Project[] = [
     name: "Bord",
     line: "An infinite canvas of things worth keeping, searchable by meaning.",
     story: "A research bot saves what I react to. Search mixes exact words with local embeddings, so an English query finds a Russian video.",
-    stack: ["React", "SQLite", "Embeddings"],
+    stack: ["Node", "React", "SQLite", "EmbeddingGemma"],
+    details: {
+      paragraphs: [
+        "Bord is an infinite canvas of things worth keeping. When I react with a heart or a fire to a reply from my research bot in Telegram, the bot saves the source, its findings and any media to the board.",
+        "Related items gather into districts. Zoomed out, each district is a stack of covers; zoom in or click one to see its cards, and drag cards between districts.",
+        "Search mixes exact words, through SQLite full-text search, with meaning, through EmbeddingGemma running on the CPU inside the server. \"How to promote an app\" finds a Russian video about app marketing, and nothing leaves the machine.",
+        "Agents use it too, through a small command-line tool that searches the board and adds to it.",
+      ],
+    },
   },
   {
     slug: "display-core",
     name: "display-core",
     line: "A C library for a 128×128 screen on a Raspberry Pi 5.",
     story: "Text, shapes and animations over SPI, talking to Linux directly with no GPIO libraries.",
-    stack: ["C", "Raspberry Pi"],
+    stack: ["C", "Raspberry Pi", "SPI"],
+    details: {
+      paragraphs: [
+        "display-core is a small C library that draws text, shapes and animations on a 1.44-inch, 128×128 ST7735R screen wired to a Raspberry Pi 5.",
+        "It talks to Linux directly, with no Python and no GPIO libraries, and the wiring table in the README is the whole setup.",
+        "The demo cycles through a colour test, animated plasma, a starfield and a rotating cube, switching scenes every six seconds.",
+      ],
+    },
   },
   {
     slug: "timeless",
@@ -146,6 +171,13 @@ export const projects: Project[] = [
     story: "A clickable prototype of an iPhone app idea, with real time zones and the live day–night line.",
     stack: ["React", "TypeScript"],
     repo: "https://github.com/TechOctopus/timeless",
+    details: {
+      paragraphs: [
+        "Timeless is an idea for an iPhone app: see your friends on a world map with their local time, get a notification when one of them changes time zone, and keep their clocks on your lock screen.",
+        "This is the clickable prototype I made to try it: sign-up, finding friends, the map with time-zone bands and the real day–night line, notifications and lock-screen widgets. The times are real and follow daylight saving; the people are made up.",
+        "On a desktop it runs inside an iPhone frame, with a demo panel for triggering notifications.",
+      ],
+    },
   },
 ];
 
