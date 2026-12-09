@@ -57,12 +57,16 @@ const backs: Back[] = [
 ---
 
 <Base bg="#2d6a4f">
-  <main class="desk">
+  <main class="desk" data-desk>
     <section class="mat" aria-label="Projects on the desk" data-mat>
-      <p class="hint" aria-hidden="true">Move things around. Click one to turn it over.</p>
-      <button class="tidy" type="button" data-tidy>Tidy up</button>
+      <div class="mat-frame" aria-hidden="true">
+        <span class="mat-mark tl">A1 · 00</span>
+        <span class="mat-mark tr">274 × 182</span>
+        <span class="mat-mark bl">CUTTING MAT · SELF-HEALING</span>
+        <span class="mat-mark br">BRATISLAVA</span>
+      </div>
 
-      <article class="item card name" style="--x:4%;--y:54px;--r:-2deg" data-item data-flip="about">
+      <article class="item card name" style="--x:1154px;--y:745px;--r:-1.8deg" data-item data-flip="about" data-hero>
         <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <h1>{profile.name}</h1>
         <p>
@@ -72,7 +76,7 @@ const backs: Back[] = [
         <p class="links"><a href={profile.links.github}>GitHub</a></p>
       </article>
 
-      <article class="item sheet quirilo" style="--x:52%;--y:36px;--r:3deg" data-item data-flip="quirilo">
+      <article class="item sheet quirilo" style="--x:1195px;--y:345px;--r:2.2deg" data-item data-flip="quirilo">
         <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about Quirilo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <span class="tape" aria-hidden="true"></span>
         <h2>{p.quirilo.name}</h2>
@@ -84,7 +88,7 @@ const backs: Back[] = [
         <p><a href={p.quirilo.url}>Try it</a></p>
       </article>
 
-      <figure class="item polaroid" style="--x:29%;--y:432px;--r:-2deg" data-item data-flip="holtty">
+      <figure class="item polaroid" style="--x:580px;--y:710px;--r:-2.2deg" data-item data-flip="holtty">
         <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about Holtty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <HolttyDemo />
         <figcaption>
@@ -94,13 +98,13 @@ const backs: Back[] = [
         </figcaption>
       </figure>
 
-      <article class="item note yellow" style="--x:6%;--y:468px;--r:2.5deg" data-item data-flip="fleet">
+      <article class="item note yellow" style="--x:760px;--y:360px;--r:-3.2deg" data-item data-flip="fleet">
         <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about fleet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <h2>{p.fleet.name}</h2>
         <p>{p.fleet.line}</p>
       </article>
 
-      <article class="item server" style="--x:72%;--y:378px;--r:-4deg" data-item data-server data-flip="home-server">
+      <article class="item server" style="--x:1735px;--y:730px;--r:2.8deg" data-item data-server data-flip="home-server">
         <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about Brainhome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <svg class="laptop" viewBox="0 0 200 118" aria-hidden="true">
           <rect x="28" y="4" width="144" height="92" rx="7" class="lid" />
@@ -128,18 +132,18 @@ const backs: Back[] = [
         <p class="mode-note" data-mode-note aria-live="polite">Screen and keyboard are on, like any laptop.</p>
       </article>
 
-      <p class="item sticker" style="--x:80%;--y:180px;--r:12deg" data-item data-key="sticker">
+      <p class="item sticker" style="--x:1715px;--y:395px;--r:11deg" data-item data-key="sticker">
         <strong>{n(stats.total)}</strong>
         contributions this year
       </p>
 
-      <article class="item note pink" style="--x:6%;--y:684px;--r:-1.5deg" data-item data-flip="aetherveil">
+      <article class="item note pink" style="--x:195px;--y:760px;--r:2.6deg" data-item data-flip="aetherveil">
         <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about Aetherveil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <h2>{p.aetherveil.name}</h2>
         <p>{p.aetherveil.line}</p>
       </article>
 
-      <article class="item ticket" style="--x:3%;--y:960px;--r:-5deg" data-item data-flip="nehnutelnosti-alt">
+      <article class="item ticket" style="--x:235px;--y:215px;--r:-4.5deg" data-item data-flip="nehnutelnosti-alt">
         <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about nehnutelnosti-alt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <p class="ticket-head" aria-hidden="true">Bratislava, zone 100</p>
         <h2>{p["nehnutelnosti-alt"].name}</h2>
@@ -147,13 +151,13 @@ const backs: Back[] = [
         <p><a href={p["nehnutelnosti-alt"].url}>See the demo</a></p>
       </article>
 
-      <article class="item index-card" style="--x:30%;--y:1000px;--r:2deg" data-item data-flip="bord">
+      <article class="item index-card" style="--x:1205px;--y:1215px;--r:1.8deg" data-item data-flip="bord">
         <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about Bord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <h2>{p.bord.name}</h2>
         <p>{p.bord.line}</p>
       </article>
 
-      <article class="item badge" style="--x:59%;--y:930px;--r:-3deg" data-item data-flip="work-zurich">
+      <article class="item badge" style="--x:2100px;--y:225px;--r:-3.4deg" data-item data-flip="work-zurich">
         <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about my work at Zurich Insurance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <span class="badge-slot" aria-hidden="true"></span>
         <p class="badge-org">{w["work-zurich"].where}</p>
@@ -163,21 +167,21 @@ const backs: Back[] = [
         </div>
       </article>
 
-      <article class="item pixel" style="--x:82%;--y:1020px;--r:6deg" data-item data-flip="display-core">
+      <article class="item pixel" style="--x:2295px;--y:760px;--r:4.5deg" data-item data-flip="display-core">
         <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about display-core"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <span class="pixel-screen" aria-hidden="true"></span>
         <h2>{p["display-core"].name}</h2>
         <p>{p["display-core"].line}</p>
       </article>
 
-      <article class="item book thesis" style="--x:6%;--y:1290px;--r:3deg" data-item data-flip="work-thesis" data-book>
+      <article class="item book thesis" style="--x:255px;--y:1235px;--r:3.2deg" data-item data-flip="work-thesis" data-book>
         <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="Open my master's thesis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4.5h6a4 4 0 0 1 4 4V20a3 3 0 0 0-3-3H2zM22 4.5h-6a4 4 0 0 0-4 4V20a3 3 0 0 1 3-3h7z" /></svg></button>
         <p class="thesis-kind">{w["work-thesis"].what}</p>
         <h2>Laboratory for human–machine interaction in connected automated mobility</h2>
         <p class="thesis-school">FIIT STU, Bratislava</p>
       </article>
 
-      <article class="item clocks" style="--x:34%;--y:1330px;--r:-2deg" data-item data-flip="timeless">
+      <article class="item clocks" style="--x:1805px;--y:1280px;--r:-2.4deg" data-item data-flip="timeless">
         <button type="button" class="flip-btn" data-flip-open aria-haspopup="dialog" aria-label="More about Timeless"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg></button>
         <div class="clock-row" aria-hidden="true">
           {
@@ -198,10 +202,19 @@ const backs: Back[] = [
         <p>{p.timeless.line}</p>
       </article>
 
-      <p class="item tag" style="--x:68%;--y:1420px;--r:4deg" data-item data-key="tag">
+      <p class="item tag" style="--x:730px;--y:1320px;--r:-2.8deg" data-item data-key="tag">
         This desk is open source. <a href={profile.links.source}>Read the code</a>
       </p>
     </section>
+
+    <div class="hud" data-hud>
+      <div class="controls" role="toolbar" aria-label="Board navigation">
+        <button type="button" class="hud-btn home-btn" data-home aria-label="Center on intro card" title="Center view (0)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3" /></svg>
+        </button>
+        <button class="tidy" type="button" data-tidy>Tidy up</button>
+      </div>
+    </div>
   </main>
 
   <!-- The backs of the cards. A copy goes into the dialog when a card is turned over. -->
@@ -304,20 +317,271 @@ const backs: Back[] = [
 </Base>
 
 <script>
-  // Dragging is for mouse and trackpad on a wide screen. On phones the desk is a column
-  // and the finger scrolls the page.
+  // The desk is a 2D cutting-mat board you can pan and zoom in every direction — on phones
+  // with your thumb and pinch, on desktop by dragging the mat, scrolling a trackpad, or using
+  // the keyboard. Cards can be flipped over to read more, and moved around on the mat.
+  const desk = document.querySelector<HTMLElement>("[data-desk]")!;
   const mat = document.querySelector<HTMLElement>("[data-mat]")!;
   const items = [...mat.querySelectorAll<HTMLElement>("[data-item]")];
-  const canDrag = matchMedia("(pointer: fine) and (min-width: 900px)");
+  const hero = mat.querySelector<HTMLElement>("[data-hero]") ?? items[0];
+  const homeBtn = document.querySelector<HTMLButtonElement>("[data-home]")!;
+  const tidy = document.querySelector<HTMLButtonElement>("[data-tidy]")!;
+  const dialog = document.querySelector<HTMLDialogElement>("[data-dialog]")!;
+  const panel = dialog.querySelector<HTMLElement>("[data-panel]")!;
+  const panelBody = dialog.querySelector<HTMLElement>("[data-panel-body]")!;
+  const shade = dialog.querySelector<HTMLElement>("[data-shade]")!;
+
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const BOARD_W = 2740;
+  const BOARD_H = 1820;
+  const BOARD_PAD = 48;
+  const MAX_SCALE = 1.65;
+
   const keyOf = (el: HTMLElement) => el.dataset.flip ?? el.dataset.key ?? "";
   const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  const vw = () => desk.clientWidth || innerWidth;
+  const vh = () => desk.clientHeight || innerHeight;
   let top = items.length;
 
-  // ---- Where things lie ------------------------------------------------------------------
-  // The desk remembers where you left things, in this browser only.
+  // ---- Camera (pan + zoom + inertia + soft bounds) ----------------------------------------
+  const cam = { x: 0, y: 0, scale: 1 };
+  let preOverview: { x: number; y: number; scale: number } | null = null;
+  let animFrame = 0;
+
+  function stopAnim() {
+    if (animFrame) {
+      cancelAnimationFrame(animFrame);
+      animFrame = 0;
+    }
+  }
+
+  function overviewScale() {
+    const padX = Math.min(48, vw() * 0.06);
+    const padY = Math.min(136, vh() * 0.17);
+    return clamp(Math.min((vw() - padX) / BOARD_W, (vh() - padY) / BOARD_H), 0.14, 0.95);
+  }
+
+  function minScale() {
+    return Math.min(0.24, overviewScale() * 0.9);
+  }
+
+  function defaultScale() {
+    const w = vw();
+    const h = vh();
+    if (w < 760) return clamp((w - 32) / 485, 0.62, 0.86);
+    return clamp(Math.min(w / 1440, h / 860), 0.78, 1.0);
+  }
+
+  function bounds(scale: number) {
+    const w = vw();
+    const h = vh();
+    const bw = BOARD_W * scale;
+    const bh = BOARD_H * scale;
+    const mx = Math.min(w * 0.14, 96);
+    const my = Math.min(h * 0.14, 96);
+    const minX = bw <= w - mx * 2 ? (w - bw) / 2 : w - bw - mx;
+    const maxX = bw <= w - mx * 2 ? (w - bw) / 2 : mx;
+    const minY = bh <= h - my * 2 ? (h - bh) / 2 : h - bh - my;
+    const maxY = bh <= h - my * 2 ? (h - bh) / 2 : my;
+    return { minX, maxX, minY, maxY };
+  }
+
+  // Past the edge the desk pulls back, harder the further you go.
+  function rubber(v: number, lo: number, hi: number, maxGive = 110) {
+    const over = v < lo ? v - lo : v > hi ? v - hi : 0;
+    if (!over) return v;
+    const give = maxGive * (1 - 1 / ((Math.abs(over) / maxGive) * 0.55 + 1));
+    return (over < 0 ? lo : hi) + Math.sign(over) * give;
+  }
+
+  function itemWorldCenter(el: HTMLElement) {
+    const dx = parseFloat(el.dataset.dx ?? "0");
+    const dy = parseFloat(el.dataset.dy ?? "0");
+    return {
+      x: el.offsetLeft + dx + el.offsetWidth / 2,
+      y: el.offsetTop + dy + el.offsetHeight / 2,
+    };
+  }
+
+  function cameraForWorldPoint(wx: number, wy: number, scale: number) {
+    const b = bounds(scale);
+    return {
+      x: clamp(vw() / 2 - wx * scale, b.minX, b.maxX),
+      y: clamp(vh() / 2 - wy * scale, b.minY, b.maxY),
+      scale,
+    };
+  }
+
+  const CAM_STORE = "desk:camera:v1";
+  let cameraReady = false;
+  let camSaveTimer: ReturnType<typeof setTimeout> | null = null;
+
+  function saveCameraNow() {
+    if (!cameraReady) return;
+    if (camSaveTimer) {
+      clearTimeout(camSaveTimer);
+      camSaveTimer = null;
+    }
+    try {
+      const wx = (vw() / 2 - cam.x) / cam.scale;
+      const wy = (vh() / 2 - cam.y) / cam.scale;
+      if (Number.isFinite(wx) && Number.isFinite(wy) && Number.isFinite(cam.scale)) {
+        localStorage.setItem(CAM_STORE, JSON.stringify({ wx, wy, scale: cam.scale }));
+      }
+    } catch {}
+  }
+
+  function scheduleSaveCamera() {
+    if (!cameraReady) return;
+    if (camSaveTimer) clearTimeout(camSaveTimer);
+    camSaveTimer = setTimeout(saveCameraNow, 150);
+  }
+
+  function loadCamera(): { wx: number; wy: number; scale: number } | null {
+    try {
+      const v = JSON.parse(localStorage.getItem(CAM_STORE) ?? "null");
+      if (
+        v &&
+        typeof v === "object" &&
+        typeof v.wx === "number" &&
+        Number.isFinite(v.wx) &&
+        typeof v.wy === "number" &&
+        Number.isFinite(v.wy) &&
+        typeof v.scale === "number" &&
+        Number.isFinite(v.scale)
+      ) {
+        return v;
+      }
+    } catch {}
+    return null;
+  }
+
+  addEventListener("pagehide", saveCameraNow);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) saveCameraNow();
+  });
+
+  function renderCamera() {
+    mat.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.scale})`;
+    const major = 120 * cam.scale;
+    const minor = 24 * cam.scale;
+    desk.style.backgroundSize = `${major}px ${major}px, ${major}px ${major}px, ${minor}px ${minor}px, ${minor}px ${minor}px`;
+    desk.style.backgroundPosition = `${cam.x}px ${cam.y}px`;
+    const minorAlpha = clamp((cam.scale - 0.28) / 0.28, 0, 1) * 0.13;
+    desk.style.setProperty("--mat-line-live", `rgb(255 255 255 / ${minorAlpha.toFixed(3)})`);
+
+    // Reveal the subtle back-to-center button only after wandering away from the intro card.
+    const hc = itemWorldCenter(hero);
+    const viewCx = (vw() / 2 - cam.x) / cam.scale;
+    const viewCy = (vh() / 2 - cam.y) / cam.scale;
+    const far = Math.hypot(viewCx - hc.x, viewCy - hc.y) > 280 || Math.abs(cam.scale - defaultScale()) > 0.16;
+    homeBtn.dataset.away = far ? "1" : "0";
+    scheduleSaveCamera();
+  }
+
+  function setCamera(x: number, y: number, scale: number) {
+    cam.x = x;
+    cam.y = y;
+    cam.scale = scale;
+    renderCamera();
+  }
+
+  function flyTo(tx: number, ty: number, tScale: number, duration = 420) {
+    stopAnim();
+    if (reduceMotion.matches || duration <= 0) {
+      setCamera(tx, ty, tScale);
+      return;
+    }
+    const sx = cam.x;
+    const sy = cam.y;
+    const ss = cam.scale;
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const p = clamp((now - t0) / duration, 0, 1);
+      const e = 1 - Math.pow(1 - p, 3);
+      setCamera(sx + (tx - sx) * e, sy + (ty - sy) * e, ss + (tScale - ss) * e);
+      if (p < 1) animFrame = requestAnimationFrame(step);
+      else animFrame = 0;
+    };
+    animFrame = requestAnimationFrame(step);
+  }
+
+  function centerOnItem(el: HTMLElement, animate = true, scale = cam.scale) {
+    const c = itemWorldCenter(el);
+    const target = cameraForWorldPoint(c.x, c.y, scale);
+    flyTo(target.x, target.y, target.scale, animate ? 440 : 0);
+  }
+
+  function coast(vx0: number, vy0: number) {
+    stopAnim();
+    let vx = reduceMotion.matches ? 0 : vx0;
+    let vy = reduceMotion.matches ? 0 : vy0;
+    let prev = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(32, Math.max(1, now - prev));
+      prev = now;
+      const damp = Math.pow(0.925, dt / 16.67);
+      vx *= damp;
+      vy *= damp;
+      cam.x += vx * dt;
+      cam.y += vy * dt;
+
+      const b = bounds(cam.scale);
+      const cx = clamp(cam.x, b.minX, b.maxX);
+      const cy = clamp(cam.y, b.minY, b.maxY);
+      const spring = 1 - Math.pow(0.76, dt / 16.67);
+      if (cx !== cam.x) {
+        vx *= 0.72;
+        cam.x += (cx - cam.x) * spring;
+      }
+      if (cy !== cam.y) {
+        vy *= 0.72;
+        cam.y += (cy - cam.y) * spring;
+      }
+
+      renderCamera();
+      const speed = Math.hypot(vx, vy);
+      const out = Math.abs(cx - cam.x) + Math.abs(cy - cam.y);
+      if (speed < 0.025 && out < 0.6) {
+        setCamera(cx, cy, cam.scale);
+        animFrame = 0;
+      } else {
+        animFrame = requestAnimationFrame(step);
+      }
+    };
+    animFrame = requestAnimationFrame(step);
+  }
+
+  function zoomAt(px: number, py: number, nextScale: number, animate = false) {
+    const s = clamp(nextScale, minScale(), MAX_SCALE);
+    const ratio = s / cam.scale;
+    const nx = px - (px - cam.x) * ratio;
+    const ny = py - (py - cam.y) * ratio;
+    const b = bounds(s);
+    const tx = clamp(nx, b.minX, b.maxX);
+    const ty = clamp(ny, b.minY, b.maxY);
+    if (animate) flyTo(tx, ty, s, 260);
+    else setCamera(tx, ty, s);
+  }
+
+  function toggleOverview() {
+    const ov = overviewScale();
+    if (cam.scale <= ov * 1.12) {
+      const back = preOverview ?? cameraForWorldPoint(itemWorldCenter(hero).x, itemWorldCenter(hero).y, defaultScale());
+      preOverview = null;
+      const b = bounds(back.scale);
+      flyTo(clamp(back.x, b.minX, b.maxX), clamp(back.y, b.minY, b.maxY), back.scale, 460);
+    } else {
+      preOverview = { x: cam.x, y: cam.y, scale: cam.scale };
+      const target = cameraForWorldPoint(BOARD_W / 2, BOARD_H / 2, ov);
+      flyTo(target.x, target.y, target.scale, 460);
+    }
+  }
+
+  // ---- Where things lie (persisted per browser) -------------------------------------------
   type Spot = { dx: number; dy: number; z: number };
   type Layout = Record<string, Spot>;
-  const STORE = "desk:layout:v1";
+  const STORE = "desk:layout:v3";
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
   function place(el: HTMLElement, dx: number, dy: number) {
@@ -334,6 +598,10 @@ const backs: Back[] = [
       ]),
     );
   }
+  function updateTidyState() {
+    const dirty = Boolean(undo) || items.some((el) => parseFloat(el.dataset.dx ?? "0") || parseFloat(el.dataset.dy ?? "0"));
+    tidy.dataset.dirty = dirty ? "1" : "0";
+  }
   function applyLayout(layout: Layout, animate: boolean) {
     top = items.length;
     for (const el of items) {
@@ -344,6 +612,7 @@ const backs: Back[] = [
       el.style.zIndex = z ? String(z) : "";
       top = Math.max(top, z);
     }
+    updateTidyState();
   }
   function save() {
     try {
@@ -359,29 +628,22 @@ const backs: Back[] = [
     }
   }
 
-  // How far something can move from where it lies and stay on the desk. A thing that already
-  // hangs over an edge may stay there, but not go further.
+  // How far a card can move in board coordinates while staying on the cutting mat.
   function room(el: HTMLElement) {
-    const r = el.getBoundingClientRect();
-    const m = mat.getBoundingClientRect();
-    const w = document.documentElement.clientWidth;
+    const dx = parseFloat(el.dataset.dx ?? "0");
+    const dy = parseFloat(el.dataset.dy ?? "0");
+    const left = el.offsetLeft + dx;
+    const topPos = el.offsetTop + dy;
+    const right = left + el.offsetWidth;
+    const bottom = topPos + el.offsetHeight;
     return {
-      left: Math.min(0, -r.left),
-      right: Math.max(0, w - r.right),
-      up: Math.min(0, m.top - r.top),
-      down: Math.max(0, m.bottom - r.bottom),
+      left: Math.min(0, BOARD_PAD - left),
+      right: Math.max(0, BOARD_W - BOARD_PAD - right),
+      up: Math.min(0, BOARD_PAD - topPos),
+      down: Math.max(0, BOARD_H - BOARD_PAD - bottom),
     };
   }
-  // Past the edge the desk pulls back, harder the further you go.
-  function rubber(v: number, lo: number, hi: number) {
-    const over = v < lo ? v - lo : v > hi ? v - hi : 0;
-    if (!over) return v;
-    const give = 110 * (1 - 1 / ((Math.abs(over) / 110) * 0.55 + 1));
-    return (over < 0 ? lo : hi) + Math.sign(over) * give;
-  }
 
-  // A short transition for one move, removed once it ends so the next drag follows the
-  // pointer exactly.
   const unsettles = new Map<HTMLElement, () => void>();
   function settle(el: HTMLElement, cls: "settling" | "dropping") {
     unsettles.get(el)?.();
@@ -398,71 +660,449 @@ const backs: Back[] = [
     unsettles.set(el, done);
   }
 
-  for (const el of items) {
-    let start: {
-      x: number;
-      y: number;
-      dx: number;
-      dy: number;
-      box: ReturnType<typeof room>;
-      moved: boolean;
-    } | null = null;
+  // ---- Unified board & card pointer controller --------------------------------------------
+  // Touch: 1-finger drag pans the board with inertia, 2-finger pinch zooms & pans,
+  // long-press on a card (~320ms) lifts it so you can rearrange the board on a phone too.
+  // Desktop: drag empty mat (or Space+drag / middle-click) pans the board; drag a card moves it.
+  const pointers = new Map<number, { x: number; y: number }>();
+  type Mode = "idle" | "pending-touch" | "pan" | "pinch" | "card";
+  let mode: Mode = "idle";
+  let spaceHeld = false;
+  let suppressClickUntil = 0;
 
-    el.addEventListener("pointerdown", (e) => {
-      // Touching anything on the desk brings it to the top of the pile.
-      if (canDrag.matches) el.style.zIndex = String(++top);
-      if (!canDrag.matches || e.button !== 0 || (e.target as Element).closest("a, button, [data-nodrag]")) return;
-      unsettles.get(el)?.();
-      const dx = parseFloat(el.dataset.dx ?? "0");
-      const dy = parseFloat(el.dataset.dy ?? "0");
-      start = { x: e.clientX, y: e.clientY, dx, dy, box: room(el), moved: false };
-      el.setPointerCapture(e.pointerId);
-      el.classList.add("lifted");
-    });
-    el.addEventListener("pointermove", (e) => {
-      if (!start) return;
-      const { dx, dy, box } = start;
-      place(
-        el,
-        rubber(dx + e.clientX - start.x, dx + box.left, dx + box.right),
-        rubber(dy + e.clientY - start.y, dy + box.up, dy + box.down),
-      );
-      if (!start.moved) endUndo();
-      start.moved = true;
-      // The toy Holtty on the desk listens for these.
-      document.dispatchEvent(new Event("desk:drag"));
-    });
-    const drop = () => {
-      if (!start) return;
-      const { dx: x0, dy: y0, box, moved } = start;
-      const dx = parseFloat(el.dataset.dx ?? "0");
-      const dy = parseFloat(el.dataset.dy ?? "0");
-      const cx = clamp(dx, x0 + box.left, x0 + box.right);
-      const cy = clamp(dy, y0 + box.up, y0 + box.down);
-      // Let go past the edge and it springs back onto the desk; otherwise it just settles.
-      settle(el, cx !== dx || cy !== dy ? "settling" : "dropping");
-      el.classList.remove("lifted");
-      place(el, cx, cy);
-      start = null;
-      save();
-      if (moved) {
-        document.dispatchEvent(new Event("desk:moved"));
-        // The click that follows a drag must not turn the card over.
-        el.dataset.dragged = "1";
-        setTimeout(() => delete el.dataset.dragged, 0);
+  let panStart = { px: 0, py: 0, cx: 0, cy: 0, moved: false };
+  let panSamples: { x: number; y: number; t: number }[] = [];
+  let pinchState = { dist: 0, mx: 0, my: 0 };
+  let pendingTouch: {
+    id: number;
+    x: number;
+    y: number;
+    card: HTMLElement | null;
+    timer: ReturnType<typeof setTimeout> | null;
+  } | null = null;
+  let cardDrag: {
+    id: number;
+    el: HTMLElement;
+    x: number;
+    y: number;
+    dx: number;
+    dy: number;
+    box: ReturnType<typeof room>;
+    moved: boolean;
+  } | null = null;
+  let lastEmptyTap = { t: 0, x: 0, y: 0 };
+
+  function suppressClick() {
+    suppressClickUntil = performance.now() + 400;
+  }
+
+  // Swallow the trailing click event after any pan, pinch, or card drag.
+  desk.addEventListener(
+    "click",
+    (e) => {
+      if (performance.now() < suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+        suppressClickUntil = 0;
       }
-    };
-    el.addEventListener("pointerup", drop);
-    el.addEventListener("pointercancel", drop);
+    },
+    true,
+  );
 
+  function cancelPendingTouch() {
+    if (pendingTouch?.timer) clearTimeout(pendingTouch.timer);
+    pendingTouch = null;
+  }
+
+  function capture(id: number) {
+    try {
+      desk.setPointerCapture(id);
+    } catch {}
+  }
+
+  function startCardDrag(el: HTMLElement, id: number, x: number, y: number, immediateLift: boolean) {
+    el.style.zIndex = String(++top);
+    unsettles.get(el)?.();
+    const dx = parseFloat(el.dataset.dx ?? "0");
+    const dy = parseFloat(el.dataset.dy ?? "0");
+    cardDrag = { id, el, x, y, dx, dy, box: room(el), moved: immediateLift };
+    mode = "card";
+    if (immediateLift) {
+      el.classList.add("lifted");
+      capture(id);
+      suppressClick();
+      navigator.vibrate?.(12);
+    }
+  }
+
+  function finishCardDrag() {
+    if (!cardDrag) return;
+    const { el, dx: x0, dy: y0, box, moved } = cardDrag;
+    const dx = parseFloat(el.dataset.dx ?? "0");
+    const dy = parseFloat(el.dataset.dy ?? "0");
+    const cx = clamp(dx, x0 + box.left, x0 + box.right);
+    const cy = clamp(dy, y0 + box.up, y0 + box.down);
+    el.classList.remove("lifted");
+    cardDrag = null;
+    mode = "idle";
+    if (moved) {
+      settle(el, cx !== dx || cy !== dy ? "settling" : "dropping");
+      place(el, cx, cy);
+      save();
+      updateTidyState();
+      document.dispatchEvent(new Event("desk:moved"));
+      suppressClick();
+    } else {
+      save();
+    }
+  }
+
+  function beginPan(x: number, y: number) {
+    mode = "pan";
+    panStart = { px: x, py: y, cx: cam.x, cy: cam.y, moved: false };
+    panSamples = [{ x: cam.x, y: cam.y, t: performance.now() }];
+    desk.classList.add("panning");
+  }
+
+  function beginPinch() {
+    const [a, b] = [...pointers.values()];
+    if (!a || !b) return;
+    mode = "pinch";
+    pinchState = {
+      dist: Math.hypot(b.x - a.x, b.y - a.y) || 1,
+      mx: (a.x + b.x) / 2,
+      my: (a.y + b.y) / 2,
+    };
+    desk.classList.add("panning");
+    suppressClick();
+  }
+
+  function applyPanDelta(x: number, y: number) {
+    const b = bounds(cam.scale);
+    const rawX = panStart.cx + (x - panStart.px);
+    const rawY = panStart.cy + (y - panStart.py);
+    setCamera(rubber(rawX, b.minX, b.maxX, 120), rubber(rawY, b.minY, b.maxY, 120), cam.scale);
+    const now = performance.now();
+    panSamples.push({ x: cam.x, y: cam.y, t: now });
+    while (panSamples.length > 2 && now - panSamples[0].t > 90) panSamples.shift();
+    document.dispatchEvent(new Event("desk:drag"));
+  }
+
+  function finishPan() {
+    desk.classList.remove("panning");
+    const now = performance.now();
+    while (panSamples.length > 2 && now - panSamples[0].t > 100) panSamples.shift();
+    let vx = 0;
+    let vy = 0;
+    if (panSamples.length >= 2) {
+      const first = panSamples[0];
+      const last = panSamples[panSamples.length - 1];
+      const dt = Math.max(8, last.t - first.t);
+      if (now - last.t < 80) {
+        vx = clamp((last.x - first.x) / dt, -3.5, 3.5);
+        vy = clamp((last.y - first.y) / dt, -3.5, 3.5);
+      }
+    }
+    const wasMoved = panStart.moved;
+    mode = "idle";
+    const b = bounds(cam.scale);
+    const outOfBounds = cam.x < b.minX || cam.x > b.maxX || cam.y < b.minY || cam.y > b.maxY;
+    if (wasMoved && (Math.hypot(vx, vy) > 0.08 || outOfBounds)) {
+      coast(vx, vy);
+    } else if (outOfBounds) {
+      coast(0, 0);
+    }
+    return wasMoved;
+  }
+
+  desk.addEventListener("pointerdown", (e) => {
+    const target = e.target as Element;
+    if (target.closest("[data-hud]") || dialog.open) return;
+
+    // A new press cancels any leftover click suppression from a previous gesture.
+    suppressClickUntil = 0;
+    stopAnim();
+
+    const isTouch = e.pointerType === "touch";
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (isTouch) {
+      if (pointers.size === 2) {
+        cancelPendingTouch();
+        if (mode === "card") finishCardDrag();
+        beginPinch();
+        return;
+      }
+      if (pointers.size > 2) return;
+
+      const card = target.closest<HTMLElement>("[data-item]");
+      const onInteractive = Boolean(target.closest("a, button, [data-nodrag]"));
+      mode = "pending-touch";
+      const draggableCard = card && !onInteractive ? card : null;
+      const timer = draggableCard
+        ? setTimeout(() => {
+            if (mode !== "pending-touch" || !pendingTouch || pendingTouch.id !== e.pointerId) return;
+            const { id, x, y, card: c } = pendingTouch;
+            pendingTouch = null;
+            if (c) startCardDrag(c, id, x, y, true);
+          }, 320)
+        : null;
+      pendingTouch = { id: e.pointerId, x: e.clientX, y: e.clientY, card: draggableCard, timer };
+      return;
+    }
+
+    // Mouse / pen interaction.
+    if (e.button === 1 || (e.button === 0 && spaceHeld)) {
+      e.preventDefault();
+      beginPan(e.clientX, e.clientY);
+      capture(e.pointerId);
+      return;
+    }
+    if (e.button !== 0) return;
+
+    const card = target.closest<HTMLElement>("[data-item]");
+    if (card) {
+      card.style.zIndex = String(++top);
+      if (target.closest("a, button, [data-nodrag]")) return;
+      startCardDrag(card, e.pointerId, e.clientX, e.clientY, false);
+      return;
+    }
+
+    // Dragging anywhere on the empty cutting mat pans the board.
+    beginPan(e.clientX, e.clientY);
+  });
+
+  desk.addEventListener("pointermove", (e) => {
+    if (pointers.has(e.pointerId)) {
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+
+    if (mode === "pinch" && pointers.size >= 2) {
+      const [a, b] = [...pointers.values()];
+      const dist = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2;
+
+      const nextScale = clamp(cam.scale * (dist / pinchState.dist), minScale(), MAX_SCALE);
+      const ratio = nextScale / cam.scale;
+      const dmx = mx - pinchState.mx;
+      const dmy = my - pinchState.my;
+      const nx = mx - (mx - (cam.x + dmx)) * ratio;
+      const ny = my - (my - (cam.y + dmy)) * ratio;
+      const bnd = bounds(nextScale);
+      setCamera(rubber(nx, bnd.minX, bnd.maxX, 120), rubber(ny, bnd.minY, bnd.maxY, 120), nextScale);
+      pinchState = { dist, mx, my };
+      document.dispatchEvent(new Event("desk:drag"));
+      return;
+    }
+
+    if (mode === "pending-touch" && pendingTouch && pendingTouch.id === e.pointerId) {
+      if (Math.hypot(e.clientX - pendingTouch.x, e.clientY - pendingTouch.y) >= 7) {
+        const sx = pendingTouch.x;
+        const sy = pendingTouch.y;
+        cancelPendingTouch();
+        beginPan(sx, sy);
+        panStart.moved = true;
+        suppressClick();
+        applyPanDelta(e.clientX, e.clientY);
+      }
+      return;
+    }
+
+    if (mode === "pan") {
+      if (!panStart.moved && Math.hypot(e.clientX - panStart.px, e.clientY - panStart.py) >= 4) {
+        panStart.moved = true;
+        capture(e.pointerId);
+        suppressClick();
+      }
+      if (panStart.moved) applyPanDelta(e.clientX, e.clientY);
+      return;
+    }
+
+    if (mode === "card" && cardDrag && cardDrag.id === e.pointerId) {
+      const dist = Math.hypot(e.clientX - cardDrag.x, e.clientY - cardDrag.y);
+      if (!cardDrag.moved && dist < 4) return;
+      if (!cardDrag.moved) {
+        endUndo();
+        cardDrag.moved = true;
+        cardDrag.el.classList.add("lifted");
+        capture(e.pointerId);
+        suppressClick();
+      }
+      const { el, dx, dy, box } = cardDrag;
+      const wx = (e.clientX - cardDrag.x) / cam.scale;
+      const wy = (e.clientY - cardDrag.y) / cam.scale;
+      place(el, rubber(dx + wx, dx + box.left, dx + box.right), rubber(dy + wy, dy + box.up, dy + box.down));
+      document.dispatchEvent(new Event("desk:drag"));
+    }
+  });
+
+  function onPointerEnd(e: PointerEvent) {
+    const wasInPointers = pointers.delete(e.pointerId);
+    if (!wasInPointers && mode === "idle") return;
+
+    if (mode === "pinch") {
+      if (pointers.size === 1) {
+        const [rem] = [...pointers.values()];
+        beginPan(rem.x, rem.y);
+        panStart.moved = true;
+      } else if (pointers.size === 0) {
+        desk.classList.remove("panning");
+        mode = "idle";
+        coast(0, 0);
+      }
+      return;
+    }
+
+    if (mode === "pending-touch" && pendingTouch?.id === e.pointerId) {
+      const onEmpty = !(e.target as Element).closest("[data-item], [data-hud]");
+      cancelPendingTouch();
+      mode = "idle";
+      if (onEmpty && e.type === "pointerup") handleEmptyTap(e.clientX, e.clientY);
+      return;
+    }
+
+    if (mode === "pan") {
+      const moved = finishPan();
+      if (!moved && e.type === "pointerup" && e.button === 0 && !(e.target as Element).closest("[data-item], [data-hud]")) {
+        handleEmptyTap(e.clientX, e.clientY);
+      }
+      return;
+    }
+
+    if (mode === "card" && cardDrag?.id === e.pointerId) {
+      finishCardDrag();
+    }
+  }
+
+  desk.addEventListener("pointerup", onPointerEnd);
+  desk.addEventListener("pointercancel", onPointerEnd);
+
+  // Double-tap / double-click on empty cutting mat toggles Overview <-> zoomed-in at that spot.
+  function handleEmptyTap(x: number, y: number) {
+    const now = performance.now();
+    if (now - lastEmptyTap.t < 330 && Math.hypot(x - lastEmptyTap.x, y - lastEmptyTap.y) < 36) {
+      lastEmptyTap.t = 0;
+      if (cam.scale < defaultScale() * 0.88) {
+        const wx = (x - cam.x) / cam.scale;
+        const wy = (y - cam.y) / cam.scale;
+        const target = cameraForWorldPoint(wx, wy, defaultScale());
+        preOverview = null;
+        flyTo(target.x, target.y, target.scale, 420);
+      } else {
+        toggleOverview();
+      }
+    } else {
+      lastEmptyTap = { t: now, x, y };
+    }
+  }
+
+  // Prevent iOS Safari native pinch-to-zoom gesture on the canvas.
+  desk.addEventListener("gesturestart", (e) => e.preventDefault());
+  desk.addEventListener("gesturechange", (e) => e.preventDefault());
+
+  // Trackpad 2-finger pan in all directions + trackpad pinch / Ctrl+wheel zoom.
+  desk.addEventListener(
+    "wheel",
+    (e) => {
+      if (dialog.open) return;
+      e.preventDefault();
+      stopAnim();
+
+      if (e.ctrlKey || e.metaKey) {
+        const factor = Math.exp(-e.deltaY * 0.008);
+        zoomAt(e.clientX, e.clientY, cam.scale * factor, false);
+        return;
+      }
+
+      const dx = e.shiftKey && e.deltaX === 0 ? -e.deltaY : -e.deltaX;
+      const dy = e.shiftKey && e.deltaX === 0 ? 0 : -e.deltaY;
+      const b = bounds(cam.scale);
+      setCamera(clamp(cam.x + dx, b.minX, b.maxX), clamp(cam.y + dy, b.minY, b.maxY), cam.scale);
+      document.dispatchEvent(new Event("desk:drag"));
+    },
+    { passive: false },
+  );
+
+  // Keyboard navigation: Space+drag, arrows / WASD to pan, +/- to zoom, 0 to center, O for overview.
+  addEventListener("keydown", (e) => {
+    if (dialog.open) return;
+    if (e.code === "Space" && !(e.target as Element).closest("a, button, input, textarea")) {
+      e.preventDefault();
+      spaceHeld = true;
+      desk.classList.add("space-pan");
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target as Element)?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+    const step = 240;
+    const b = bounds(cam.scale);
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+      e.preventDefault();
+      flyTo(clamp(cam.x + step, b.minX, b.maxX), cam.y, cam.scale, 220);
+    } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+      e.preventDefault();
+      flyTo(clamp(cam.x - step, b.minX, b.maxX), cam.y, cam.scale, 220);
+    } else if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+      e.preventDefault();
+      flyTo(cam.x, clamp(cam.y + step, b.minY, b.maxY), cam.scale, 220);
+    } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+      e.preventDefault();
+      flyTo(cam.x, clamp(cam.y - step, b.minY, b.maxY), cam.scale, 220);
+    } else if (e.key === "+" || e.key === "=") {
+      e.preventDefault();
+      zoomAt(vw() / 2, vh() / 2, cam.scale * 1.25, true);
+    } else if (e.key === "-" || e.key === "_") {
+      e.preventDefault();
+      zoomAt(vw() / 2, vh() / 2, cam.scale / 1.25, true);
+    } else if (e.key === "0") {
+      e.preventDefault();
+      preOverview = null;
+      centerOnItem(hero, true, defaultScale());
+    } else if (e.key === "o" || e.key === "O") {
+      e.preventDefault();
+      toggleOverview();
+    }
+  });
+  addEventListener("keyup", (e) => {
+    if (e.code === "Space") {
+      spaceHeld = false;
+      desk.classList.remove("space-pan");
+    }
+  });
+  addEventListener("blur", () => {
+    spaceHeld = false;
+    desk.classList.remove("space-pan");
+  });
+
+  // Tabbing to an off-screen card smoothly brings it into view.
+  mat.addEventListener("focusin", (e) => {
+    if (dialog.open) return;
+    const item = (e.target as Element).closest<HTMLElement>("[data-item]");
+    if (!item) return;
+    const r = item.getBoundingClientRect();
+    const m = 48;
+    if (r.left < m || r.right > vw() - m || r.top < m || r.bottom > vh() - m) {
+      centerOnItem(item, true, Math.max(cam.scale, Math.min(defaultScale(), 0.72)));
+    }
+  });
+
+  homeBtn.addEventListener("click", () => {
+    preOverview = null;
+    centerOnItem(hero, true, defaultScale());
+  });
+
+  // Card flip listeners + hover image warming.
+  for (const el of items) {
     if (el.dataset.flip) {
       el.addEventListener("click", (e) => {
         const t = e.target as Element;
         const viaButton = t.closest("[data-flip-open]");
-        if (!viaButton && (el.dataset.dragged || t.closest("a, button, [data-nodrag]"))) return;
+        if (!viaButton && t.closest("a, button, [data-nodrag]")) return;
         openFromUser(el, (viaButton as HTMLElement) ?? el.querySelector("[data-flip-open]"));
       });
-      // Fetch the pictures on the back while the pointer is on its way to the card.
       const warm = () => {
         document
           .querySelector<HTMLTemplateElement>(`template[data-back="${el.dataset.flip}"]`)
@@ -474,31 +1114,30 @@ const backs: Back[] = [
     }
   }
 
-  // Put things back where they were left, but pull back onto the desk anything a narrower
-  // window would now hide, never past where it started.
-  if (canDrag.matches) {
-    const saved = load();
-    if (saved) {
-      applyLayout(saved, false);
-      const w = document.documentElement.clientWidth;
-      for (const el of items) {
-        const dx = parseFloat(el.dataset.dx ?? "0");
-        if (!dx) continue;
-        const r = el.getBoundingClientRect();
-        const fix = r.left < 0 ? -r.left : r.right > w ? w - r.right : 0;
-        place(el, (dx + fix) * dx <= 0 ? 0 : dx + fix, parseFloat(el.dataset.dy ?? "0"));
-      }
-    }
-  }
+  // Restore saved card positions on the board.
+  const saved = load();
+  if (saved) applyLayout(saved, false);
+  updateTidyState();
+
+  // Keep the same world center on window resize / phone orientation change.
+  let prevViewport = { w: vw(), h: vh() };
+  addEventListener("resize", () => {
+    const wx = (prevViewport.w / 2 - cam.x) / cam.scale;
+    const wy = (prevViewport.h / 2 - cam.y) / cam.scale;
+    prevViewport = { w: vw(), h: vh() };
+    const nextScale = clamp(cam.scale, minScale(), MAX_SCALE);
+    const target = cameraForWorldPoint(wx, wy, nextScale);
+    setCamera(target.x, target.y, target.scale);
+  });
 
   // ---- Tidy up, and undo it ----------------------------------------------------------------
-  const tidy = document.querySelector<HTMLButtonElement>("[data-tidy]")!;
   let undo: { layout: Layout; timer: ReturnType<typeof setTimeout> } | null = null;
   function endUndo() {
     if (!undo) return;
     clearTimeout(undo.timer);
     undo = null;
     tidy.textContent = "Tidy up";
+    updateTidyState();
   }
   tidy.addEventListener("click", () => {
     if (undo) {
@@ -515,6 +1154,7 @@ const backs: Back[] = [
     if (Object.values(before).some((s) => s.dx || s.dy)) {
       undo = { layout: before, timer: setTimeout(endUndo, 8000) };
       tidy.textContent = "Undo";
+      updateTidyState();
     }
   });
 
@@ -523,11 +1163,6 @@ const backs: Back[] = [
   // panel with its back takes over, already edge-on, and finishes the turn. Closing runs
   // the same thing backwards and lays the card down where it was. Closing while it is
   // still turning over reverses it from wherever it got to.
-  const dialog = document.querySelector<HTMLDialogElement>("[data-dialog]")!;
-  const panel = dialog.querySelector<HTMLElement>("[data-panel]")!;
-  const panelBody = dialog.querySelector<HTMLElement>("[data-panel-body]")!;
-  const shade = dialog.querySelector<HTMLElement>("[data-shade]")!;
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const P = "perspective(1600px)";
   let state: "closed" | "opening" | "open" | "closing" = "closed";
   let wantClose = false;
@@ -535,7 +1170,7 @@ const backs: Back[] = [
     item: HTMLElement;
     trigger: HTMLElement | null;
     front: HTMLElement;
-    from: { x: number; y: number; rot: number };
+    from: { x: number; y: number; rot: number; scale: number };
     to: { x: number; y: number };
     k: number;
     s: number;
@@ -585,6 +1220,7 @@ const backs: Back[] = [
     if (state !== "closed") return;
     const tpl = document.querySelector<HTMLTemplateElement>(`template[data-back="${item.dataset.flip}"]`);
     if (!tpl) return;
+    stopAnim();
     state = "opening";
     wantClose = false;
     if (item.hasAttribute("data-book")) return bookOpen(item, trigger, tpl, how);
@@ -598,7 +1234,7 @@ const backs: Back[] = [
     const r = item.getBoundingClientRect();
     const w0 = item.offsetWidth;
     const h0 = item.offsetHeight;
-    const from = { x: r.left + r.width / 2, y: r.top + r.height / 2, rot: rotationOf(item) };
+    const from = { x: r.left + r.width / 2, y: r.top + r.height / 2, rot: rotationOf(item), scale: cam.scale };
     const pr = panel.getBoundingClientRect();
     const to = { x: pr.left + pr.width / 2, y: pr.top + pr.height / 2 };
     const k = Math.min(1.6, Math.sqrt(pr.height / h0));
@@ -612,7 +1248,7 @@ const backs: Back[] = [
       width: `${w0}px`,
       height: `${h0}px`,
       margin: "0",
-      transform: `rotate(${from.rot}deg)`,
+      transform: `rotate(${from.rot}deg) scale(${from.scale})`,
     });
     const c = (current = { item, trigger, front, from, to, k, s, anim: null });
     fadeShade(1);
@@ -627,7 +1263,7 @@ const backs: Back[] = [
     item.style.visibility = "hidden";
     c.anim = front.animate(
       [
-        { transform: `${P} translate(0, 0) rotate(${from.rot}deg) rotateY(0deg)` },
+        { transform: `${P} translate(0, 0) rotate(${from.rot}deg) scale(${from.scale}) rotateY(0deg)` },
         { transform: `${P} translate(${to.x - from.x}px, ${to.y - from.y}px) rotate(0deg) scale(${k}) rotateY(90deg)` },
       ],
       { duration: 280, easing: "cubic-bezier(0.45, 0, 0.9, 0.55)", fill: "forwards" },
@@ -668,7 +1304,7 @@ const backs: Back[] = [
     await front.animate(
       [
         { transform: `${P} translate(${to.x - from.x}px, ${to.y - from.y}px) rotate(0deg) scale(${k}) rotateY(90deg)` },
-        { transform: `${P} translate(0, 0) rotate(${from.rot}deg) rotateY(0deg)` },
+        { transform: `${P} translate(0, 0) rotate(${from.rot}deg) scale(${from.scale}) rotateY(0deg)` },
       ],
       { duration: 340, easing: "cubic-bezier(0.1, 0.5, 0.3, 1)", fill: "forwards" },
     ).finished;
@@ -731,11 +1367,6 @@ const backs: Back[] = [
   }
 
   // ---- Opening a book ----------------------------------------------------------------------
-  // A book lifts off the mat and lands closed in the middle, at the size of one page. Then
-  // the cover swings open on its spine while the book slides over, so the open spread ends up
-  // centred: the title page on the inside of the cover, the text on the right. On a narrow
-  // screen there is room for one page, so the cover swings off to the left and everything is
-  // on the right page. Closing does it all backwards.
   const book = dialog.querySelector<HTMLElement>("[data-book-view]")!;
   const bookStack = book.querySelector<HTMLElement>("[data-book-stack]")!;
   const bookCover = book.querySelector<HTMLElement>("[data-book-cover]")!;
@@ -743,7 +1374,6 @@ const backs: Back[] = [
   const bookRight = book.querySelector<HTMLElement>("[data-book-right]")!;
   let bk: {
     front: HTMLElement;
-    /** Where the book lies on the desk, and how much of the pages hides under a short card. */
     onDesk: Keyframe;
     shut: Keyframe;
     heights: [string, string];
@@ -753,8 +1383,6 @@ const backs: Back[] = [
   const SWING = { duration: 850, easing: "cubic-bezier(0.55, 0.05, 0.2, 1)", fill: "both" } as const;
 
   async function bookOpen(item: HTMLElement, trigger: HTMLElement | null, tpl: HTMLTemplateElement, how: "fly" | "fade") {
-    // A spread keeps the card's proportions, so the cover is the card, only bigger. A single
-    // page takes the whole screen instead, and the cover grows taller on the way.
     const spread = innerWidth >= 760;
     const w0 = item.offsetWidth;
     const h0 = item.offsetHeight;
@@ -795,17 +1423,16 @@ const backs: Back[] = [
 
     const r = item.getBoundingClientRect();
     const sr = bookStack.getBoundingClientRect();
-    const from = { x: r.left + r.width / 2, y: r.top + r.height / 2, rot: rotationOf(item) };
+    const from = { x: r.left + r.width / 2, y: r.top + r.height / 2, rot: rotationOf(item), scale: cam.scale };
     const dx = from.x - (sr.left + sr.width / 2);
     const dy = from.y - (sr.top + sr.height / 2);
     const hidden = ph - h0 * k;
     const b = (bk = {
       front,
       onDesk: {
-        transform: `translate(${dx}px, ${dy}px) rotate(${from.rot}deg) scale(${1 / k})`,
+        transform: `translate(${dx}px, ${dy}px) rotate(${from.rot}deg) scale(${from.scale / k})`,
         clipPath: `inset(-40px -40px ${hidden > 1 ? hidden : -40}px -40px)`,
       },
-      // Closed, the book sits in the middle of where the spread will be.
       shut: {
         transform: `translate(${spread ? -pw / 2 : 0}px, 0px) rotate(0deg) scale(1)`,
         clipPath: "inset(-40px -40px -40px -40px)",
@@ -829,7 +1456,6 @@ const backs: Back[] = [
       front.animate([{ height: b.heights[0] }, { height: b.heights[1] }], flight),
     ];
     await Promise.all(b.anims.map((a) => a.finished));
-    // Closed while still flying: the reversed flight has already laid it back down.
     if (wantClose) return closed();
 
     const fly = b.anims;
@@ -840,7 +1466,6 @@ const backs: Back[] = [
     fly.forEach((a) => a.cancel());
     await Promise.all(b.anims.map((a) => a.finished));
     if (wantClose) {
-      // Closed while the cover was swinging: it has swung shut again.
       await bookFlyBack();
       return closed();
     }
@@ -862,7 +1487,6 @@ const backs: Back[] = [
     if (reduceMotion.matches) {
       await book.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "forwards" }).finished;
     } else {
-      // A book opened straight from a link is still lying on the desk too.
       current!.item.style.visibility = "hidden";
       const shutting = { ...SWING, duration: 600, fill: "forwards" } as const;
       await Promise.all([
@@ -874,9 +1498,7 @@ const backs: Back[] = [
     closed();
   }
 
-  // ---- Addresses ---------------------------------------------------------------------------
-  // Every back has its own address, like /#quirilo, so it can be linked to, and the browser's
-  // Back button turns the card face down again.
+  // ---- Addresses & initial camera placement -----------------------------------------------
   let goingBack = false;
   function openFromUser(item: HTMLElement, trigger: HTMLElement | null) {
     if (state !== "closed") return;
@@ -886,7 +1508,6 @@ const backs: Back[] = [
   function closeFromUser() {
     if (goingBack) return;
     if (history.state?.flip) {
-      // We added this entry when the card was turned over, so leave it; popstate closes.
       goingBack = true;
       history.back();
     } else {
@@ -903,14 +1524,26 @@ const backs: Back[] = [
     if (state !== "closed") {
       if (item !== current?.item) flipClose();
     } else if (item) {
+      centerOnItem(item, false, defaultScale());
       flipOpen(item, item.querySelector("[data-flip-open]"));
     }
   });
+
+  // Start on a linked card (if any), otherwise where the visitor last left off, or the intro card.
   const landed = itemFor(decodeURIComponent(location.hash.slice(1)));
   if (landed) {
-    landed.scrollIntoView({ block: "center" });
+    centerOnItem(landed, false, defaultScale());
     flipOpen(landed, landed.querySelector("[data-flip-open]"), "fade");
+  } else {
+    const savedCam = loadCamera();
+    if (savedCam) {
+      const target = cameraForWorldPoint(savedCam.wx, savedCam.wy, clamp(savedCam.scale, minScale(), MAX_SCALE));
+      setCamera(target.x, target.y, target.scale);
+    } else {
+      centerOnItem(hero, false, defaultScale());
+    }
   }
+  cameraReady = true;
 
   dialog.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeFromUser));
   shade.addEventListener("click", closeFromUser);
@@ -970,24 +1603,50 @@ const backs: Back[] = [
     --navy: #1f2b46;
     --gold: #e2c27a;
   }
+  :global(html),
+  :global(body) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
   .desk {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    touch-action: none;
+    overscroll-behavior: none;
     font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
     color: var(--ink);
     background-color: var(--mat);
     background-image:
       linear-gradient(var(--mat-line-strong) 1px, transparent 1px),
       linear-gradient(90deg, var(--mat-line-strong) 1px, transparent 1px),
-      linear-gradient(var(--mat-line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--mat-line) 1px, transparent 1px);
+      linear-gradient(var(--mat-line-live, var(--mat-line)) 1px, transparent 1px),
+      linear-gradient(90deg, var(--mat-line-live, var(--mat-line)) 1px, transparent 1px);
     background-size:
       120px 120px,
       120px 120px,
       24px 24px,
       24px 24px;
-    background-position: 16px 16px;
-    min-height: 100vh;
+    background-position: 0 0;
     line-height: 1.45;
-    overflow-x: clip;
+  }
+  .desk.panning,
+  .desk.panning * {
+    cursor: grabbing !important;
+  }
+  .desk.space-pan,
+  .desk.space-pan * {
+    cursor: grab !important;
+  }
+  .desk.space-pan.panning,
+  .desk.space-pan.panning * {
+    cursor: grabbing !important;
+  }
+  @media (pointer: fine) {
+    .desk {
+      cursor: grab;
+    }
   }
   a {
     color: inherit;
@@ -1001,25 +1660,91 @@ const backs: Back[] = [
     outline-offset: 3px;
   }
 
-  /* On phones: a loose column of things, each a little crooked. */
+  /* A 2D cutting-mat board: move left, right, up, down and pinch-zoom on any screen. */
   .mat {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-    padding: 32px 16px 48px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2740px;
+    height: 1820px;
+    transform-origin: 0 0;
+    will-change: transform;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
-  .hint,
-  .tidy {
-    display: none;
+  .mat-frame {
+    position: absolute;
+    inset: 28px;
+    border: 1.5px solid rgb(255 255 255 / 0.22);
+    border-radius: 6px;
+    pointer-events: none;
   }
+  .mat-frame::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: 1px dashed rgb(255 255 255 / 0.14);
+    border-radius: 3px;
+  }
+  .mat-mark {
+    position: absolute;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: rgb(255 255 255 / 0.34);
+  }
+  .mat-mark.tl {
+    top: 18px;
+    left: 22px;
+  }
+  .mat-mark.tr {
+    top: 18px;
+    right: 22px;
+  }
+  .mat-mark.bl {
+    bottom: 18px;
+    left: 22px;
+  }
+  .mat-mark.br {
+    bottom: 18px;
+    right: 22px;
+  }
+
   .item {
-    position: relative;
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
     margin: 0;
-    transform: rotate(calc(var(--r) * 0.6));
+    transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--r));
+    transition: box-shadow 0.15s;
+    touch-action: none;
     box-shadow:
       0 1px 1px rgb(0 0 0 / 0.18),
       0 10px 24px -8px rgb(0 0 0 / 0.45);
+  }
+  .item.lifted {
+    transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(calc(var(--r) * 0.4)) scale(1.035);
+    box-shadow:
+      0 2px 2px rgb(0 0 0 / 0.15),
+      0 28px 40px -12px rgb(0 0 0 / 0.5);
+  }
+  .item.settling {
+    transition: transform 0.5s cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+  .item.dropping {
+    transition:
+      transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1),
+      box-shadow 0.15s;
+  }
+  @media (pointer: fine) {
+    .item {
+      cursor: grab;
+    }
+    .item.lifted {
+      cursor: grabbing;
+    }
   }
   .item h2 {
     font-size: 1.5rem;
@@ -1040,8 +1765,11 @@ const backs: Back[] = [
     padding: 28px 26px;
     border-radius: 4px;
   }
+  .card.name {
+    width: 27rem;
+  }
   .name h1 {
-    font-size: clamp(2.8rem, 1.6rem + 5vw, 5.4rem);
+    font-size: 4.3rem;
     font-weight: 800;
     font-variation-settings: "wdth" 75;
     line-height: 0.88;
@@ -1049,7 +1777,7 @@ const backs: Back[] = [
     margin: 0 0 0.35em;
   }
   .name p {
-    font-size: 1.1rem;
+    font-size: 1.08rem;
     max-width: 30ch;
   }
 
@@ -1241,108 +1969,126 @@ const backs: Back[] = [
     letter-spacing: -0.03em;
   }
 
-  /* Wide screens with a mouse: everything lies loose on the mat and can be moved. */
-  @media (min-width: 900px) {
-    .mat {
-      display: block;
-      height: 1760px;
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 0;
-    }
-    .item {
-      position: absolute;
-      left: var(--x);
-      top: var(--y);
-      transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--r));
-      transition: box-shadow 0.15s;
-      touch-action: none;
-    }
-    .card.name {
-      width: 30rem;
-    }
-    .sheet {
-      width: 21rem;
-    }
-    .polaroid {
-      width: 27rem;
-    }
-    .note {
-      width: 15rem;
-    }
-    .server {
-      width: 17.5rem;
-    }
-    .ticket {
-      width: 17rem;
-    }
-    .index-card {
-      width: 20rem;
-    }
-    .badge {
-      width: 16rem;
-    }
-    .pixel {
-      width: 12rem;
-    }
-    .thesis {
-      width: 15rem;
-    }
-    .clocks {
-      width: 20rem;
-    }
-    .tag {
-      width: 15rem;
-    }
-    /* The hint and Tidy up stay in the corner of the window while you scroll the desk. */
-    .hint {
-      display: block;
-      position: fixed;
-      right: 128px;
-      bottom: 22px;
-      z-index: 9000;
-      margin: 0;
-      color: #fff;
-      background: rgb(12 32 23 / 0.7);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.9rem;
-    }
-    .tidy {
-      display: block;
-      position: fixed;
-      right: 24px;
+  /* Fixed physical widths on the board, consistent at any screen size. */
+  .sheet {
+    width: 21rem;
+  }
+  .polaroid {
+    width: 27rem;
+  }
+  .note {
+    width: 15rem;
+  }
+  .server {
+    width: 17.5rem;
+  }
+  .ticket {
+    width: 17rem;
+  }
+  .index-card {
+    width: 20rem;
+  }
+  .badge {
+    width: 16rem;
+  }
+  .pixel {
+    width: 12rem;
+  }
+  .thesis {
+    width: 15rem;
+  }
+  .clocks {
+    width: 20rem;
+  }
+  .tag {
+    width: 15rem;
+  }
+
+  /* ---- Board HUD controls ---- */
+  .hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9000;
+  }
+
+  .controls {
+    position: fixed;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  @media (min-width: 760px) {
+    .controls {
+      right: 20px;
       bottom: 20px;
-      z-index: 9000;
-      font: inherit;
-      font-weight: 650;
-      color: var(--ink);
-      background: var(--paper);
-      border: 0;
-      border-radius: 999px;
-      padding: 6px 16px;
-      min-width: 6.5rem;
-      cursor: pointer;
     }
   }
-  @media (min-width: 900px) and (pointer: fine) {
-    .item {
-      cursor: grab;
-    }
-    .item.lifted {
-      cursor: grabbing;
-      transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(calc(var(--r) * 0.4)) scale(1.03);
-      box-shadow:
-        0 2px 2px rgb(0 0 0 / 0.15),
-        0 28px 40px -12px rgb(0 0 0 / 0.5);
-    }
-    .item.settling {
-      transition: transform 0.5s cubic-bezier(0.3, 1.3, 0.5, 1);
-    }
-    .item.dropping {
-      transition:
-        transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1),
-        box-shadow 0.15s;
+  .hud-btn {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 999px;
+    background: rgb(12 32 23 / 0.76);
+    color: #fff;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.45);
+    cursor: pointer;
+    transition:
+      opacity 0.25s ease,
+      background 0.15s,
+      transform 0.15s;
+  }
+  .hud-btn:hover {
+    background: rgb(12 32 23 / 0.9);
+  }
+  .hud-btn:active {
+    transform: scale(0.94);
+  }
+  .home-btn[data-away="0"] {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.9);
+  }
+  .hud-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tidy {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 650;
+    color: var(--ink);
+    background: var(--paper);
+    border: 0;
+    border-radius: 999px;
+    padding: 0 16px;
+    min-width: 6.2rem;
+    box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.45);
+    cursor: pointer;
+  }
+  .tidy[data-dirty="1"] {
+    display: inline-flex;
+  }
+  @media (min-width: 760px) and (pointer: fine) {
+    .tidy {
+      display: inline-flex;
     }
   }
 
@@ -1432,6 +2178,9 @@ const backs: Back[] = [
     max-height: calc(100dvh - 32px);
     overflow: auto;
     overscroll-behavior: contain;
+    touch-action: pan-y;
+    user-select: text;
+    -webkit-user-select: text;
     background: var(--panel-bg);
     border-radius: 10px;
     padding: 28px 22px 32px;
@@ -1518,6 +2267,9 @@ const backs: Back[] = [
     position: absolute;
     overflow: auto;
     overscroll-behavior: contain;
+    touch-action: pan-y;
+    user-select: text;
+    -webkit-user-select: text;
     color: var(--ink);
     background-color: var(--leaf);
     font-family: "Source Serif 4 Variable", Georgia, serif;
@@ -1783,15 +2535,13 @@ const backs: Back[] = [
       0 1px 1px rgb(0 0 0 / 0.18),
       0 12px 26px -8px rgb(0 0 0 / 0.5);
   }
-  @media (min-width: 900px) and (pointer: fine) {
-    .book.lifted {
-      box-shadow:
-        3px 3px 0 -1px #f3ecdc,
-        5px 5px 0 -1px #e2d8c2,
-        7px 7px 0 -1px color-mix(in srgb, var(--cover) 80%, #000),
-        0 2px 2px rgb(0 0 0 / 0.15),
-        0 30px 44px -12px rgb(0 0 0 / 0.5);
-    }
+  .book.lifted {
+    box-shadow:
+      3px 3px 0 -1px #f3ecdc,
+      5px 5px 0 -1px #e2d8c2,
+      7px 7px 0 -1px color-mix(in srgb, var(--cover) 80%, #000),
+      0 2px 2px rgb(0 0 0 / 0.15),
+      0 30px 44px -12px rgb(0 0 0 / 0.5);
   }
   .book .flip-btn {
     color: var(--gold);
@@ -1883,28 +2633,46 @@ const backs: Back[] = [
     white-space: nowrap;
   }
 
-  @media (max-width: 899px) {
-    .badge,
-    .tag {
-      max-width: 21rem;
-    }
-    .book {
-      width: min(16rem, 72%);
-    }
-    .pixel {
-      max-width: 14rem;
-    }
-  }
-
-  /* Without scripts nothing turns over or moves, so don't offer it. */
+  /* Without scripts nothing pans, zooms, or turns over: fall back to a readable column. */
   @media (scripting: none) {
-    .flip-btn,
-    .hint,
-    .tidy {
-      display: none;
+    :global(html),
+    :global(body) {
+      height: auto;
+      overflow: auto;
+    }
+    .desk {
+      position: static;
+      min-height: 100vh;
+      overflow: visible;
+      touch-action: auto;
+      cursor: auto;
+    }
+    .mat {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      width: auto;
+      height: auto;
+      max-width: 42rem;
+      margin: 0 auto;
+      padding: 32px 16px 48px;
     }
     .item {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: auto !important;
+      transform: rotate(calc(var(--r) * 0.5));
       cursor: auto;
+    }
+    .name h1 {
+      font-size: clamp(2.8rem, 1.6rem + 5vw, 4.3rem);
+    }
+    .mat-frame,
+    .hud,
+    .flip-btn {
+      display: none;
     }
   }
 </style>
