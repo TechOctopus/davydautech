@@ -127,7 +127,7 @@ const backs: Back[] = [
         <p class="mode-note" data-mode-note aria-live="polite">Screen and keyboard are on, like any laptop.</p>
       </article>
 
-      <p class="item sticker" style="--x:80%;--y:180px;--r:12deg" data-item>
+      <p class="item sticker" style="--x:80%;--y:180px;--r:12deg" data-item data-key="sticker">
         <strong>{n(stats.total)}</strong>
         contributions this year
       </p>
@@ -197,7 +197,7 @@ const backs: Back[] = [
         <p>{p.timeless.line}</p>
       </article>
 
-      <p class="item tag" style="--x:68%;--y:1420px;--r:4deg" data-item>
+      <p class="item tag" style="--x:68%;--y:1420px;--r:4deg" data-item data-key="tag">
         This desk is open source. <a href={profile.links.source}>Read the code</a>
       </p>
     </section>
@@ -243,9 +243,11 @@ const backs: Back[] = [
           <p class="back-line">{x.line}</p>
         </header>
         {x.media?.kind === "video" && (
-          <video class="back-media" src={x.media.src} poster={x.media.poster} autoplay muted loop playsinline aria-label={x.media.alt} />
+          <video class="back-media" src={x.media.src} poster={x.media.poster} width={x.media.width} height={x.media.height} autoplay muted loop playsinline aria-label={x.media.alt} />
         )}
-        {x.media?.kind === "image" && <img class="back-media" src={x.media.src} alt={x.media.alt} />}
+        {x.media?.kind === "image" && (
+          <img class="back-media" src={x.media.src} width={x.media.width} height={x.media.height} decoding="async" alt={x.media.alt} />
+        )}
         <div class="back-body">
           {x.paragraphs.map((t) => <p>{t}</p>)}
         </div>
@@ -295,42 +297,148 @@ const backs: Back[] = [
   const mat = document.querySelector<HTMLElement>("[data-mat]")!;
   const items = [...mat.querySelectorAll<HTMLElement>("[data-item]")];
   const canDrag = matchMedia("(pointer: fine) and (min-width: 900px)");
+  const keyOf = (el: HTMLElement) => el.dataset.flip ?? el.dataset.key ?? "";
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
   let top = items.length;
 
+  // ---- Where things lie ------------------------------------------------------------------
+  // The desk remembers where you left things, in this browser only.
+  type Spot = { dx: number; dy: number; z: number };
+  type Layout = Record<string, Spot>;
+  const STORE = "desk:layout:v1";
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+
+  function place(el: HTMLElement, dx: number, dy: number) {
+    el.dataset.dx = String(dx);
+    el.dataset.dy = String(dy);
+    el.style.setProperty("--dx", `${dx}px`);
+    el.style.setProperty("--dy", `${dy}px`);
+  }
+  function layoutNow(): Layout {
+    return Object.fromEntries(
+      items.map((el) => [
+        keyOf(el),
+        { dx: parseFloat(el.dataset.dx ?? "0"), dy: parseFloat(el.dataset.dy ?? "0"), z: Number(el.style.zIndex) || 0 },
+      ]),
+    );
+  }
+  function applyLayout(layout: Layout, animate: boolean) {
+    top = items.length;
+    for (const el of items) {
+      const s = layout[keyOf(el)];
+      const z = num(s?.z);
+      if (animate) settle(el, "settling");
+      place(el, num(s?.dx), num(s?.dy));
+      el.style.zIndex = z ? String(z) : "";
+      top = Math.max(top, z);
+    }
+  }
+  function save() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify(layoutNow()));
+    } catch {}
+  }
+  function load(): Layout | null {
+    try {
+      const v = JSON.parse(localStorage.getItem(STORE) ?? "null");
+      return v && typeof v === "object" ? v : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // How far something can move from where it lies and stay on the desk. A thing that already
+  // hangs over an edge may stay there, but not go further.
+  function room(el: HTMLElement) {
+    const r = el.getBoundingClientRect();
+    const m = mat.getBoundingClientRect();
+    const w = document.documentElement.clientWidth;
+    return {
+      left: Math.min(0, -r.left),
+      right: Math.max(0, w - r.right),
+      up: Math.min(0, m.top - r.top),
+      down: Math.max(0, m.bottom - r.bottom),
+    };
+  }
+  // Past the edge the desk pulls back, harder the further you go.
+  function rubber(v: number, lo: number, hi: number) {
+    const over = v < lo ? v - lo : v > hi ? v - hi : 0;
+    if (!over) return v;
+    const give = 110 * (1 - 1 / ((Math.abs(over) / 110) * 0.55 + 1));
+    return (over < 0 ? lo : hi) + Math.sign(over) * give;
+  }
+
+  // A short transition for one move, removed once it ends so the next drag follows the
+  // pointer exactly.
+  const unsettles = new Map<HTMLElement, () => void>();
+  function settle(el: HTMLElement, cls: "settling" | "dropping") {
+    unsettles.get(el)?.();
+    el.classList.add(cls);
+    const done = () => {
+      el.classList.remove(cls);
+      clearTimeout(timer);
+      el.removeEventListener("transitionend", onEnd);
+      unsettles.delete(el);
+    };
+    const onEnd = (e: TransitionEvent) => e.target === el && e.propertyName === "transform" && done();
+    const timer = setTimeout(done, 700);
+    el.addEventListener("transitionend", onEnd);
+    unsettles.set(el, done);
+  }
+
   for (const el of items) {
-    let start: { x: number; y: number; dx: number; dy: number; moved: boolean } | null = null;
+    let start: {
+      x: number;
+      y: number;
+      dx: number;
+      dy: number;
+      box: ReturnType<typeof room>;
+      moved: boolean;
+    } | null = null;
 
     el.addEventListener("pointerdown", (e) => {
       // Touching anything on the desk brings it to the top of the pile.
       if (canDrag.matches) el.style.zIndex = String(++top);
       if (!canDrag.matches || e.button !== 0 || (e.target as Element).closest("a, button, [data-nodrag]")) return;
+      unsettles.get(el)?.();
       const dx = parseFloat(el.dataset.dx ?? "0");
       const dy = parseFloat(el.dataset.dy ?? "0");
-      start = { x: e.clientX, y: e.clientY, dx, dy, moved: false };
+      start = { x: e.clientX, y: e.clientY, dx, dy, box: room(el), moved: false };
       el.setPointerCapture(e.pointerId);
       el.classList.add("lifted");
     });
     el.addEventListener("pointermove", (e) => {
       if (!start) return;
-      const dx = start.dx + e.clientX - start.x;
-      const dy = start.dy + e.clientY - start.y;
-      el.dataset.dx = String(dx);
-      el.dataset.dy = String(dy);
-      el.style.setProperty("--dx", `${dx}px`);
-      el.style.setProperty("--dy", `${dy}px`);
+      const { dx, dy, box } = start;
+      place(
+        el,
+        rubber(dx + e.clientX - start.x, dx + box.left, dx + box.right),
+        rubber(dy + e.clientY - start.y, dy + box.up, dy + box.down),
+      );
+      if (!start.moved) endUndo();
       start.moved = true;
       // The toy Holtty on the desk listens for these.
       document.dispatchEvent(new Event("desk:drag"));
     });
     const drop = () => {
-      if (start?.moved) {
+      if (!start) return;
+      const { dx: x0, dy: y0, box, moved } = start;
+      const dx = parseFloat(el.dataset.dx ?? "0");
+      const dy = parseFloat(el.dataset.dy ?? "0");
+      const cx = clamp(dx, x0 + box.left, x0 + box.right);
+      const cy = clamp(dy, y0 + box.up, y0 + box.down);
+      // Let go past the edge and it springs back onto the desk; otherwise it just settles.
+      settle(el, cx !== dx || cy !== dy ? "settling" : "dropping");
+      el.classList.remove("lifted");
+      place(el, cx, cy);
+      start = null;
+      save();
+      if (moved) {
         document.dispatchEvent(new Event("desk:moved"));
         // The click that follows a drag must not turn the card over.
         el.dataset.dragged = "1";
         setTimeout(() => delete el.dataset.dragged, 0);
       }
-      start = null;
-      el.classList.remove("lifted");
     };
     el.addEventListener("pointerup", drop);
     el.addEventListener("pointercancel", drop);
@@ -340,30 +448,87 @@ const backs: Back[] = [
         const t = e.target as Element;
         const viaButton = t.closest("[data-flip-open]");
         if (!viaButton && (el.dataset.dragged || t.closest("a, button, [data-nodrag]"))) return;
-        flipOpen(el, (viaButton as HTMLElement) ?? el.querySelector("[data-flip-open]"));
+        openFromUser(el, (viaButton as HTMLElement) ?? el.querySelector("[data-flip-open]"));
       });
+      // Fetch the pictures on the back while the pointer is on its way to the card.
+      const warm = () => {
+        document
+          .querySelector<HTMLTemplateElement>(`template[data-back="${el.dataset.flip}"]`)
+          ?.content.querySelectorAll("img")
+          .forEach((img) => (new Image().src = img.src));
+      };
+      el.addEventListener("pointerenter", warm, { once: true });
+      el.addEventListener("focusin", warm, { once: true });
     }
   }
+
+  // Put things back where they were left, but pull back onto the desk anything a narrower
+  // window would now hide, never past where it started.
+  if (canDrag.matches) {
+    const saved = load();
+    if (saved) {
+      applyLayout(saved, false);
+      const w = document.documentElement.clientWidth;
+      for (const el of items) {
+        const dx = parseFloat(el.dataset.dx ?? "0");
+        if (!dx) continue;
+        const r = el.getBoundingClientRect();
+        const fix = r.left < 0 ? -r.left : r.right > w ? w - r.right : 0;
+        place(el, (dx + fix) * dx <= 0 ? 0 : dx + fix, parseFloat(el.dataset.dy ?? "0"));
+      }
+    }
+  }
+
+  // ---- Tidy up, and undo it ----------------------------------------------------------------
+  const tidy = document.querySelector<HTMLButtonElement>("[data-tidy]")!;
+  let undo: { layout: Layout; timer: ReturnType<typeof setTimeout> } | null = null;
+  function endUndo() {
+    if (!undo) return;
+    clearTimeout(undo.timer);
+    undo = null;
+    tidy.textContent = "Tidy up";
+  }
+  tidy.addEventListener("click", () => {
+    if (undo) {
+      const { layout } = undo;
+      endUndo();
+      applyLayout(layout, true);
+      save();
+      return;
+    }
+    const before = layoutNow();
+    document.dispatchEvent(new Event("desk:tidy"));
+    applyLayout({}, true);
+    save();
+    if (Object.values(before).some((s) => s.dx || s.dy)) {
+      undo = { layout: before, timer: setTimeout(endUndo, 8000) };
+      tidy.textContent = "Undo";
+    }
+  });
 
   // ---- Turning a card over -------------------------------------------------------------
   // The card lifts off the mat, flies to the middle and turns edge-on; at that moment the
   // panel with its back takes over, already edge-on, and finishes the turn. Closing runs
-  // the same thing backwards and lays the card down where it was.
+  // the same thing backwards and lays the card down where it was. Closing while it is
+  // still turning over reverses it from wherever it got to.
   const dialog = document.querySelector<HTMLDialogElement>("[data-dialog]")!;
   const panel = dialog.querySelector<HTMLElement>("[data-panel]")!;
   const panelBody = dialog.querySelector<HTMLElement>("[data-panel-body]")!;
   const shade = dialog.querySelector<HTMLElement>("[data-shade]")!;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const P = "perspective(1600px)";
+  let state: "closed" | "opening" | "open" | "closing" = "closed";
+  let wantClose = false;
   let current: {
     item: HTMLElement;
     trigger: HTMLElement | null;
     front: HTMLElement;
     from: { x: number; y: number; rot: number };
+    to: { x: number; y: number };
     k: number;
     s: number;
+    anim: Animation | null;
   } | null = null;
-  let busy = false;
 
   function backColor(item: HTMLElement) {
     const bg = getComputedStyle(item).backgroundColor;
@@ -382,7 +547,7 @@ const backs: Back[] = [
   function cloneFront(item: HTMLElement) {
     const front = item.cloneNode(true) as HTMLElement;
     front.removeAttribute("data-item");
-    front.classList.remove("lifted", "settling");
+    front.classList.remove("lifted", "settling", "dropping");
     front.classList.add("flip-front");
     front.setAttribute("aria-hidden", "true");
     front.inert = true;
@@ -396,11 +561,20 @@ const backs: Back[] = [
     return front;
   }
 
-  async function flipOpen(item: HTMLElement, trigger: HTMLElement | null) {
-    if (busy || dialog.open) return;
+  function fadeShade(to: 0 | 1) {
+    const from = getComputedStyle(shade).opacity;
+    shade.getAnimations().forEach((a) => a.cancel());
+    shade.animate([{ opacity: from }, { opacity: to }], { duration: to ? 300 : 400, fill: "forwards" });
+  }
+
+  // "fly" turns the card over from where it lies; "fade" just shows the back, for a link
+  // that opens straight onto it.
+  async function flipOpen(item: HTMLElement, trigger: HTMLElement | null, how: "fly" | "fade" = "fly") {
+    if (state !== "closed") return;
     const tpl = document.querySelector<HTMLTemplateElement>(`template[data-back="${item.dataset.flip}"]`);
     if (!tpl) return;
-    busy = true;
+    state = "opening";
+    wantClose = false;
     panelBody.replaceChildren(tpl.content.cloneNode(true));
     panel.style.setProperty("--panel-bg", backColor(item));
     panel.scrollTop = 0;
@@ -427,92 +601,155 @@ const backs: Back[] = [
       margin: "0",
       transform: `rotate(${from.rot}deg)`,
     });
-    current = { item, trigger, front, from, k, s };
-    shade.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "forwards" });
+    const c = (current = { item, trigger, front, from, to, k, s, anim: null });
+    fadeShade(1);
 
-    if (reduceMotion.matches) {
+    if (reduceMotion.matches || how === "fade") {
       panel.style.visibility = "";
       await panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 }).finished;
-      busy = false;
-      return;
+      return opened();
     }
 
     dialog.append(front);
     item.style.visibility = "hidden";
-    await front.animate(
+    c.anim = front.animate(
       [
         { transform: `${P} translate(0, 0) rotate(${from.rot}deg) rotateY(0deg)` },
         { transform: `${P} translate(${to.x - from.x}px, ${to.y - from.y}px) rotate(0deg) scale(${k}) rotateY(90deg)` },
       ],
       { duration: 280, easing: "cubic-bezier(0.45, 0, 0.9, 0.55)", fill: "forwards" },
-    ).finished;
+    );
+    await c.anim.finished;
     front.remove();
+    // Closed while still flying: the reversed flight has already laid it back down.
+    if (wantClose) return closed();
+
     panel.style.visibility = "";
-    await panel.animate(
+    c.anim = panel.animate(
       [
         { transform: `${P} scale(${s}) rotateY(-90deg)` },
         { transform: `${P} scale(1) rotateY(0deg)` },
       ],
-      { duration: 380, easing: "cubic-bezier(0.15, 0.6, 0.3, 1)" },
+      // "both" holds it edge-on if it is reversed, until the card takes over again.
+      { duration: 380, easing: "cubic-bezier(0.15, 0.6, 0.3, 1)", fill: "both" },
+    );
+    await c.anim.finished;
+    if (wantClose) {
+      // Closed while the back was turning in: it has turned back to edge-on.
+      panel.style.visibility = "hidden";
+      await layDown();
+      return closed();
+    }
+    opened();
+  }
+
+  function opened() {
+    state = "open";
+    if (current) current.anim = null;
+    if (wantClose) flipClose();
+  }
+
+  async function layDown() {
+    const { front, from, to, k } = current!;
+    dialog.append(front);
+    await front.animate(
+      [
+        { transform: `${P} translate(${to.x - from.x}px, ${to.y - from.y}px) rotate(0deg) scale(${k}) rotateY(90deg)` },
+        { transform: `${P} translate(0, 0) rotate(${from.rot}deg) rotateY(0deg)` },
+      ],
+      { duration: 340, easing: "cubic-bezier(0.1, 0.5, 0.3, 1)", fill: "forwards" },
     ).finished;
-    busy = false;
+    front.remove();
+  }
+
+  function closed() {
+    const { item, trigger } = current!;
+    item.style.visibility = "";
+    dialog.close();
+    panel.style.visibility = "";
+    panel.getAnimations().forEach((a) => a.cancel());
+    panelBody.replaceChildren();
+    shade.getAnimations().forEach((a) => a.cancel());
+    current = null;
+    state = "closed";
+    wantClose = false;
+    trigger?.focus({ preventScroll: true });
   }
 
   async function flipClose() {
-    if (busy || !current) return;
-    busy = true;
-    const { item, trigger, front, from, k, s } = current;
-    shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" });
+    if (state === "opening") {
+      if (wantClose) return;
+      wantClose = true;
+      fadeShade(0);
+      // While it fades in there is nothing to reverse; opened() closes it right after.
+      current?.anim?.reverse();
+      return;
+    }
+    if (state !== "open" || !current) return;
+    state = "closing";
+    fadeShade(0);
 
-    if (!reduceMotion.matches) {
-      const pr = panel.getBoundingClientRect();
-      const to = { x: pr.left + pr.width / 2, y: pr.top + pr.height / 2 };
+    if (reduceMotion.matches) {
+      await panel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "forwards" }).finished;
+    } else {
+      // A back opened straight from a link has its card still lying on the desk.
+      current.item.style.visibility = "hidden";
       await panel.animate(
         [
           { transform: `${P} scale(1) rotateY(0deg)` },
-          { transform: `${P} scale(${s}) rotateY(-90deg)` },
+          { transform: `${P} scale(${current.s}) rotateY(-90deg)` },
         ],
         { duration: 240, easing: "cubic-bezier(0.5, 0, 0.9, 0.5)", fill: "forwards" },
       ).finished;
       panel.style.visibility = "hidden";
-      panel.getAnimations().forEach((a) => a.cancel());
-      dialog.append(front);
-      await front.animate(
-        [
-          { transform: `${P} translate(${to.x - from.x}px, ${to.y - from.y}px) rotate(0deg) scale(${k}) rotateY(90deg)` },
-          { transform: `${P} translate(0, 0) rotate(${from.rot}deg) rotateY(0deg)` },
-        ],
-        { duration: 340, easing: "cubic-bezier(0.1, 0.5, 0.3, 1)", fill: "forwards" },
-      ).finished;
-      front.remove();
+      await layDown();
     }
-
-    item.style.visibility = "";
-    dialog.close();
-    panel.style.visibility = "";
-    panelBody.replaceChildren();
-    shade.getAnimations().forEach((a) => a.cancel());
-    current = null;
-    busy = false;
-    trigger?.focus({ preventScroll: true });
+    closed();
   }
 
-  dialog.querySelector("[data-close]")!.addEventListener("click", flipClose);
-  shade.addEventListener("click", flipClose);
+  // ---- Addresses ---------------------------------------------------------------------------
+  // Every back has its own address, like /#quirilo, so it can be linked to, and the browser's
+  // Back button turns the card face down again.
+  let goingBack = false;
+  function openFromUser(item: HTMLElement, trigger: HTMLElement | null) {
+    if (state !== "closed") return;
+    history.pushState({ flip: item.dataset.flip }, "", `#${item.dataset.flip}`);
+    flipOpen(item, trigger);
+  }
+  function closeFromUser() {
+    if (goingBack) return;
+    if (history.state?.flip) {
+      // We added this entry when the card was turned over, so leave it; popstate closes.
+      goingBack = true;
+      history.back();
+    } else {
+      history.replaceState(null, "", location.pathname + location.search);
+      flipClose();
+    }
+  }
+  function itemFor(slug: string) {
+    return slug ? items.find((el) => el.dataset.flip === slug) : undefined;
+  }
+  addEventListener("popstate", () => {
+    goingBack = false;
+    const item = itemFor(decodeURIComponent(location.hash.slice(1)));
+    if (state !== "closed") {
+      if (item !== current?.item) flipClose();
+    } else if (item) {
+      flipOpen(item, item.querySelector("[data-flip-open]"));
+    }
+  });
+  const landed = itemFor(decodeURIComponent(location.hash.slice(1)));
+  if (landed) {
+    landed.scrollIntoView({ block: "center" });
+    flipOpen(landed, landed.querySelector("[data-flip-open]"), "fade");
+  }
+
+  dialog.querySelector("[data-close]")!.addEventListener("click", closeFromUser);
+  shade.addEventListener("click", closeFromUser);
   dialog.addEventListener("cancel", (e) => {
     e.preventDefault();
-    flipClose();
-  });
-
-  document.querySelector("[data-tidy]")!.addEventListener("click", () => {
-    document.dispatchEvent(new Event("desk:tidy"));
-    for (const el of items) {
-      el.classList.add("settling");
-      el.dataset.dx = el.dataset.dy = "0";
-      el.style.setProperty("--dx", "0px");
-      el.style.setProperty("--dy", "0px");
-      el.addEventListener("transitionend", () => el.classList.remove("settling"), { once: true });
-    }
+    closeFromUser();
   });
 
   // Timeless: real local time in three cities, with a dark face at night.
@@ -551,7 +788,8 @@ const backs: Back[] = [
 </script>
 
 <style>
-  .desk {
+  /* The desk and the dialog with a card's back share these. */
+  :global(:root) {
     --mat: #2d6a4f;
     --mat-line: rgb(255 255 255 / 0.13);
     --mat-line-strong: rgb(255 255 255 / 0.24);
@@ -564,7 +802,8 @@ const backs: Back[] = [
     --peach: #ffc29a;
     --navy: #1f2b46;
     --gold: #e2c27a;
-
+  }
+  .desk {
     font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
     color: var(--ink);
     background-color: var(--mat);
@@ -915,6 +1154,7 @@ const backs: Back[] = [
       border: 0;
       border-radius: 999px;
       padding: 6px 16px;
+      min-width: 6.5rem;
       cursor: pointer;
     }
   }
@@ -931,6 +1171,11 @@ const backs: Back[] = [
     }
     .item.settling {
       transition: transform 0.5s cubic-bezier(0.3, 1.3, 0.5, 1);
+    }
+    .item.dropping {
+      transition:
+        transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1),
+        box-shadow 0.15s;
     }
   }
 
@@ -951,6 +1196,13 @@ const backs: Back[] = [
     cursor: pointer;
     padding: 0;
     transition: background 0.15s, rotate 0.3s;
+  }
+  /* Bigger to hit than it looks. */
+  .flip-btn::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    border-radius: 50%;
   }
   .flip-btn:hover {
     background: rgb(0 0 0 / 0.14);
@@ -978,13 +1230,6 @@ const backs: Back[] = [
 
   /* ---- The dialog with a card's back ---- */
   .flip-dialog {
-    --paper: #ffffff;
-    --ink: #16201a;
-    --muted: #4c5850;
-    --yellow: #ffe066;
-    --pink: #ff9ebb;
-    --sky: #9ad3f5;
-
     font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
     color: var(--ink);
     line-height: 1.5;
@@ -1343,6 +1588,18 @@ const backs: Back[] = [
     }
     .pixel {
       max-width: 14rem;
+    }
+  }
+
+  /* Without scripts nothing turns over or moves, so don't offer it. */
+  @media (scripting: none) {
+    .flip-btn,
+    .hint,
+    .tidy {
+      display: none;
+    }
+    .item {
+      cursor: auto;
     }
   }
 </style>
