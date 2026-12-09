@@ -208,11 +208,6 @@ const backs: Back[] = [
     </section>
 
     <div class="hud" data-hud>
-      <p class="hint" data-board-hint aria-hidden="true">
-        <span class="hint-touch">Drag to explore · Pinch to zoom · Tap a card</span>
-        <span class="hint-mouse">Drag the mat to pan · Drag cards to move · Click to flip</span>
-      </p>
-
       <div class="controls" role="toolbar" aria-label="Board navigation">
         <button type="button" class="hud-btn home-btn" data-home aria-label="Center on intro card" title="Center view (0)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3" /></svg>
@@ -329,8 +324,6 @@ const backs: Back[] = [
   const mat = document.querySelector<HTMLElement>("[data-mat]")!;
   const items = [...mat.querySelectorAll<HTMLElement>("[data-item]")];
   const hero = mat.querySelector<HTMLElement>("[data-hero]") ?? items[0];
-  const hud = document.querySelector<HTMLElement>("[data-hud]")!;
-  const hint = hud.querySelector<HTMLElement>("[data-board-hint]")!;
   const homeBtn = document.querySelector<HTMLButtonElement>("[data-home]")!;
   const tidy = document.querySelector<HTMLButtonElement>("[data-tidy]")!;
   const dialog = document.querySelector<HTMLDialogElement>("[data-dialog]")!;
@@ -417,13 +410,6 @@ const backs: Back[] = [
       y: clamp(vh() / 2 - wy * scale, b.minY, b.maxY),
       scale,
     };
-  }
-
-  let hintDismissed = false;
-  function dismissHint() {
-    if (hintDismissed) return;
-    hintDismissed = true;
-    hint.classList.add("dismissed");
   }
 
   function renderCamera() {
@@ -529,7 +515,6 @@ const backs: Back[] = [
   }
 
   function toggleOverview() {
-    dismissHint();
     const ov = overviewScale();
     if (cam.scale <= ov * 1.12) {
       const back = preOverview ?? cameraForWorldPoint(itemWorldCenter(hero).x, itemWorldCenter(hero).y, defaultScale());
@@ -739,7 +724,6 @@ const backs: Back[] = [
       my: (a.y + b.y) / 2,
     };
     desk.classList.add("panning");
-    dismissHint();
     suppressClick();
   }
 
@@ -869,7 +853,6 @@ const backs: Back[] = [
         cancelPendingTouch();
         beginPan(sx, sy);
         panStart.moved = true;
-        dismissHint();
         suppressClick();
         applyPanDelta(e.clientX, e.clientY);
       }
@@ -880,7 +863,6 @@ const backs: Back[] = [
       if (!panStart.moved && Math.hypot(e.clientX - panStart.px, e.clientY - panStart.py) >= 4) {
         panStart.moved = true;
         capture(e.pointerId);
-        dismissHint();
         suppressClick();
       }
       if (panStart.moved) applyPanDelta(e.clientX, e.clientY);
@@ -951,7 +933,6 @@ const backs: Back[] = [
     const now = performance.now();
     if (now - lastEmptyTap.t < 330 && Math.hypot(x - lastEmptyTap.x, y - lastEmptyTap.y) < 36) {
       lastEmptyTap.t = 0;
-      dismissHint();
       if (cam.scale < defaultScale() * 0.88) {
         const wx = (x - cam.x) / cam.scale;
         const wy = (y - cam.y) / cam.scale;
@@ -977,7 +958,6 @@ const backs: Back[] = [
       if (dialog.open) return;
       e.preventDefault();
       stopAnim();
-      dismissHint();
 
       if (e.ctrlKey || e.metaKey) {
         const factor = Math.exp(-e.deltaY * 0.008);
@@ -1011,31 +991,24 @@ const backs: Back[] = [
     const b = bounds(cam.scale);
     if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
       e.preventDefault();
-      dismissHint();
       flyTo(clamp(cam.x + step, b.minX, b.maxX), cam.y, cam.scale, 220);
     } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
       e.preventDefault();
-      dismissHint();
       flyTo(clamp(cam.x - step, b.minX, b.maxX), cam.y, cam.scale, 220);
     } else if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
       e.preventDefault();
-      dismissHint();
       flyTo(cam.x, clamp(cam.y + step, b.minY, b.maxY), cam.scale, 220);
     } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
       e.preventDefault();
-      dismissHint();
       flyTo(cam.x, clamp(cam.y - step, b.minY, b.maxY), cam.scale, 220);
     } else if (e.key === "+" || e.key === "=") {
       e.preventDefault();
-      dismissHint();
       zoomAt(vw() / 2, vh() / 2, cam.scale * 1.25, true);
     } else if (e.key === "-" || e.key === "_") {
       e.preventDefault();
-      dismissHint();
       zoomAt(vw() / 2, vh() / 2, cam.scale / 1.25, true);
     } else if (e.key === "0") {
       e.preventDefault();
-      dismissHint();
       preOverview = null;
       centerOnItem(hero, true, defaultScale());
     } else if (e.key === "o" || e.key === "O") {
@@ -1067,7 +1040,6 @@ const backs: Back[] = [
   });
 
   homeBtn.addEventListener("click", () => {
-    dismissHint();
     preOverview = null;
     centerOnItem(hero, true, defaultScale());
   });
@@ -1973,63 +1945,12 @@ const backs: Back[] = [
     width: 15rem;
   }
 
-  /* ---- Board HUD: hint, interactive mini-map, and controls ---- */
+  /* ---- Board HUD controls ---- */
   .hud {
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 9000;
-  }
-  .hint {
-    position: fixed;
-    bottom: max(20px, env(safe-area-inset-bottom));
-    left: 50%;
-    translate: -50% 0;
-    margin: 0;
-    max-width: calc(100vw - 28px);
-    white-space: nowrap;
-    text-align: center;
-    color: #fff;
-    background: rgb(12 32 23 / 0.78);
-    border: 1px solid rgb(255 255 255 / 0.16);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-size: 0.8rem;
-    line-height: 1.25;
-    box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.45);
-    transition:
-      opacity 0.45s ease,
-      translate 0.45s ease;
-  }
-  .hint.dismissed {
-    opacity: 0;
-    translate: -50% 10px;
-  }
-  @media (min-width: 900px) {
-    .hint {
-      left: auto;
-      right: 132px;
-      bottom: 22px;
-      translate: 0 0;
-      font-size: 0.86rem;
-      padding: 7px 16px;
-    }
-    .hint.dismissed {
-      translate: 0 10px;
-    }
-  }
-  .hint-mouse {
-    display: none;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .hint-touch {
-      display: none;
-    }
-    .hint-mouse {
-      display: inline;
-    }
   }
 
   .controls {
