@@ -16,8 +16,9 @@ export type Project = {
     paragraphs: string[];
     /** Short extras, shown as a list. */
     alsoIn?: string[];
-    /** A video (mp4/webm in public/media) or an image. Videos play muted and loop. */
-    media?: { kind: "video" | "image"; src: string; poster?: string; alt: string };
+    /** A video (mp4/webm in public/media) or an image. Videos play muted and loop. Width and
+     * height keep the back from jumping while it loads. */
+    media?: { kind: "video" | "image"; src: string; poster?: string; alt: string; width: number; height: number };
   };
 };
 
@@ -58,7 +59,7 @@ export const projects: Project[] = [
     image: "/holtty.png",
     featured: true,
     details: {
-      media: { kind: "image", src: "/holtty.png", alt: "Holtty on Linux: CPU, memory, GPU, temperature, storage and network as dot-matrix graphs" },
+      media: { kind: "image", src: "/holtty.png", width: 1440, height: 900, alt: "Holtty on Linux: CPU, memory, GPU, temperature, storage and network as dot-matrix graphs" },
       paragraphs: [
         "Holtty is a system monitor for macOS, Linux and Windows. Six cards show the last ten minutes of CPU, memory, GPU, temperature, storage and network as twinkling dot-matrix graphs.",
         "It's written in Rust and drawn on the GPU with GPUI, the UI framework behind the Zed editor. A small command, holtty, prints every reading once, or as JSON.",
@@ -111,7 +112,7 @@ export const projects: Project[] = [
     url: "https://techoctopus.github.io/nehnutelnosti-alt/",
     repo: "https://github.com/TechOctopus/nehnutelnosti-alt",
     details: {
-      media: { kind: "image", src: "/media/nehnutelnosti-alt.jpg", alt: "Listings in Bratislava, each with public-transport times to two places, next to a map of prices" },
+      media: { kind: "image", src: "/media/nehnutelnosti-alt.jpg", width: 1440, height: 900, alt: "Listings in Bratislava, each with public-transport times to two places, next to a map of prices" },
       paragraphs: [
         "I built it while looking for a flat in Bratislava. It's an alternative front end for nehnutelnosti.sk that puts the two things I cared about on every listing: how long the commute takes, and what the rent really costs.",
         "Add your places, like work or family, and each listing shows door-to-door public-transport time with lines and transfers, from the open Transitous routing API. Click a time to draw the route on the map.",
