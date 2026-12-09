@@ -1,4 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#9333ea"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="600" fill="#ffffff">D</text>
+  <!-- The desk mat with a sticky note on it. The D is Bricolage Grotesque ExtraBold, as outlines. -->
+  <rect width="64" height="64" rx="14" fill="#2d6a4f"/>
+  <g transform="translate(32 32) rotate(-7)">
+    <rect x="-20" y="-19" width="42" height="42" rx="2" fill="#000" opacity="0.28"/>
+    <rect x="-21" y="-21" width="42" height="42" rx="2" fill="#ffe066"/>
+    <path d="M-8.31 12.5V7.58H-1.08Q0.93 7.58 2.25 6.74Q3.58 5.91 4.24 4.24Q4.91 2.58 4.91 0.08Q4.91 -1.93 4.49 -3.37Q4.07 -4.81 3.24 -5.74Q2.41 -6.67 1.14 -7.12Q-0.13 -7.58 -1.84 -7.58H-8.31V-12.5H-2.06Q2.59 -12.5 5.55 -11.02Q8.5 -9.55 9.89 -6.8Q11.27 -4.05 11.27 -0.23Q11.27 2.73 10.55 4.89Q9.83 7.05 8.62 8.5Q7.41 9.96 5.83 10.85Q4.26 11.74 2.54 12.12Q0.81 12.5 -0.89 12.5ZM-11.16 12.5V-12.5H-5.06V12.5Z" fill="#16201a"/>
+  </g>
 </svg>
